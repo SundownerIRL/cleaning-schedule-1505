@@ -16,7 +16,7 @@
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top,#172042 0%,var(--bg) 55%); color:var(--txt); min-height:100vh; line-height:1.45; padding-bottom:88px; }
     .container { max-width:680px; margin:0 auto; padding:14px; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; padding:11px 14px; background:rgba(22,31,56,.85); backdrop-filter:blur(12px); border:1px solid var(--bd); border-radius:16px; position:sticky; top:8px; z-index:20; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; padding:10px 12px; background:rgba(22,31,56,.85); backdrop-filter:blur(12px); border:1px solid var(--bd); border-radius:16px; position:sticky; top:8px; z-index:20; }
     .brand { display:flex; align-items:center; gap:10px; min-width:0; }
     .brand-icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--acc),#4f46e5); display:grid; place-items:center; font-size:19px; flex-shrink:0; }
     .brand-title { font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -33,10 +33,11 @@
     .btn-xs { padding:5px 8px; font-size:12px; border-radius:7px; }
     input,select { font-family:inherit; font-size:15px; color:var(--txt); background:rgba(9,13,28,.75); border:1px solid var(--bd); border-radius:11px; padding:10px 12px; width:100%; outline:none; }
     input:focus,select:focus { border-color:var(--acc2); }
+    .lang-sel { width:auto; padding:6px 9px; font-size:12.5px; font-weight:600; border-radius:9px; background:rgba(255,255,255,.07); color:var(--txt); cursor:pointer; }
     label { display:block; font-size:12.5px; color:var(--mut); margin-bottom:5px; font-weight:500; }
     .pw-wrap { position:relative; display:flex; align-items:center; width:100%; }
-    .pw-wrap input { padding-right:42px; }
-    .pw-eye { position:absolute; right:5px; background:transparent; padding:6px 8px; font-size:16px; color:var(--mut); }
+    .pw-wrap input { padding-inline-start:12px; padding-inline-end:42px; }
+    .pw-eye { position:absolute; inset-inline-end:5px; background:transparent; padding:6px 8px; font-size:16px; color:var(--mut); }
     .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:15px; margin-bottom:12px; }
     .hero-card { background:linear-gradient(145deg,rgba(99,102,241,.22),rgba(22,31,56,.96)); border-color:rgba(129,140,248,.35); padding:18px; }
     .hero-card.is-done { background:linear-gradient(145deg,rgba(34,197,94,.18),rgba(22,31,56,.96)); border-color:rgba(34,197,94,.35); }
@@ -51,7 +52,7 @@
     .nav-btn { flex:1; background:transparent; color:var(--mut); flex-direction:column; gap:3px; padding:7px 2px; font-size:10.5px; border-radius:10px; position:relative; min-width:0; }
     .nav-btn.active { color:#fff; background:rgba(99,102,241,.16); }
     .nav-icon { font-size:18px; line-height:1; }
-    .nav-dot { position:absolute; top:5px; right:calc(50% - 15px); width:8px; height:8px; border-radius:50%; background:var(--amb); }
+    .nav-dot { position:absolute; top:5px; inset-inline-end:calc(50% - 15px); width:8px; height:8px; border-radius:50%; background:var(--amb); }
     .week-row { display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:14px; background:var(--card); border:1px solid var(--bd); margin-bottom:10px; }
     .week-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
     .week-dates { font-size:13px; color:var(--mut); font-weight:600; }
@@ -64,7 +65,7 @@
     .photo-label { font-size:12.5px; font-weight:600; }
     .center-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px; }
     .auth-box { width:100%; max-width:430px; background:var(--card); border:1px solid var(--bd); border-radius:20px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.45); }
-    .pin-input { text-align:center; font-size:20px; letter-spacing:3px; font-weight:700; padding:13px 42px 13px 14px; }
+    .pin-input { text-align:center; font-size:20px; letter-spacing:3px; font-weight:700; padding-block:13px; padding-inline:14px 42px; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(4,7,18,.78); backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; z-index:60; padding:12px; }
     @media (min-width:600px) { .modal-backdrop { align-items:center; } }
     .modal { width:100%; max-width:520px; max-height:90vh; overflow-y:auto; background:var(--card); border:1px solid var(--bd); border-radius:20px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,.6); }
@@ -86,6 +87,7 @@
   <div id="toast-root"></div>
 
   <script type="module">
+    import { LANGS, MONTHS_I18N, I18N } from "./langs.js?v=1";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getDatabase, ref, onValue, get, set, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
@@ -102,7 +104,7 @@
     const db = getDatabase(initializeApp(firebaseConfig));
     const stateRef = ref(db, "state");
     const AUTH_KEY = "cleaning_1505_auth_v1";
-    const MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+    const LANG_KEY = "cleaning_1505_lang_v1";
     const DEFAULT_SLOTS = [
       { id: "toilet_closed", label: "Туалет (крышка закрыта)" },
       { id: "toilet_open", label: "Туалет (крышка открыта)" },
@@ -110,6 +112,10 @@
       { id: "sink", label: "Раковина" },
       { id: "hallway", label: "Коридор" }
     ];
+    const DEFAULT_RU_LABELS = Object.fromEntries(DEFAULT_SLOTS.map(s => [s.id, s.label]));
+
+    let curLang = localStorage.getItem(LANG_KEY) || "ru";
+    if (!I18N[curLang]) curLang = "ru";
 
     let dbState = null, dbLoaded = false, dbError = null;
     let currentUser = null, activeTab = "schedule";
@@ -119,6 +125,37 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const toArr = (v) => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : []);
     const uid = (p="id") => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,6)}`;
+
+    function t(k, vars) {
+      let s = I18N[curLang]?.[k] ?? I18N.en[k] ?? I18N.ru[k] ?? k;
+      if (vars) for (const [vk, vv] of Object.entries(vars)) s = s.replaceAll(`{${vk}}`, String(vv));
+      return s;
+    }
+
+    function applyDir() {
+      document.documentElement.lang = curLang;
+      document.documentElement.dir = (curLang === "fa" || curLang === "ar") ? "rtl" : "ltr";
+    }
+    applyDir();
+
+    function langPickerHtml(id = "lang-sel") {
+      return `<select id="${id}" class="lang-sel" aria-label="Language">${LANGS.map(l => `<option value="${l.id}" ${l.id===curLang?"selected":""}>${l.name}</option>`).join("")}</select>`;
+    }
+
+    function bindLangPicker(id = "lang-sel") {
+      const el = $(id);
+      if (!el) return;
+      el.onchange = () => {
+        curLang = el.value;
+        localStorage.setItem(LANG_KEY, curLang);
+        applyDir();
+        render();
+      };
+    }
+
+    function slotLabel(sl) {
+      return (DEFAULT_RU_LABELS[sl.id] && sl.label === DEFAULT_RU_LABELS[sl.id]) ? t("slot_" + sl.id) : sl.label;
+    }
 
     function cleanFb(v) {
       if (v === undefined) return null;
@@ -162,8 +199,9 @@
     const isWeekendNow = () => { const d = localToday().dow; return d === 0 || d === 6; };
 
     function fmtRange(satYMD) {
+      const ms = MONTHS_I18N[curLang] || MONTHS_I18N.ru;
       const a = parseYMD(satYMD), b = parseYMD(addDays(satYMD, 1));
-      const m1 = MONTHS[a.getUTCMonth()], m2 = MONTHS[b.getUTCMonth()], yr = new Date().getFullYear();
+      const m1 = ms[a.getUTCMonth()], m2 = ms[b.getUTCMonth()], yr = new Date().getFullYear();
       let s = m1 === m2 ? `${a.getUTCDate()}–${b.getUTCDate()} ${m1}` : `${a.getUTCDate()} ${m1} — ${b.getUTCDate()} ${m2}`;
       if (a.getUTCFullYear() !== yr || b.getUTCFullYear() !== yr) s += ` ${b.getUTCFullYear()}`;
       return s;
@@ -233,7 +271,7 @@
         const f = st.people.find(p => p.id === rec.assignedPersonId);
         if (f) return { id: f.id, name: f.name, isDeleted: false };
         const hasPh = rec.photoSlotsDone && Object.keys(rec.photoSlotsDone).length > 0;
-        if (satYMD < curSat || rec.done || hasPh) return { id: null, name: rec.assignedName || "Бывший жилец", isDeleted: true };
+        if (satYMD < curSat || rec.done || hasPh) return { id: null, name: rec.assignedName || t("left"), isDeleted: true };
       }
       if (!st.people.length) return null;
       let aIdx = st.people.findIndex(p => p.id === st.anchorPersonId);
@@ -293,7 +331,7 @@
             URL.revokeObjectURL(url); res(out);
           } catch (e) { URL.revokeObjectURL(url); rej(e); }
         };
-        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Ошибка чтения фото")); };
+        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Image read error")); };
         img.src = url;
       });
     }
@@ -326,7 +364,7 @@
     function openLightbox(src, cap) {
       const lb = document.createElement("div");
       lb.className = "lightbox";
-      lb.innerHTML = `<img src="${src}" alt="Фото"><div style="margin-top:12px;text-align:center;"><div style="font-weight:600;margin-bottom:10px;">${esc(cap)}</div><button class="btn-ghost" id="lb-x">Закрыть</button></div>`;
+      lb.innerHTML = `<img src="${src}" alt="Photo"><div style="margin-top:12px;text-align:center;"><div style="font-weight:600;margin-bottom:10px;">${esc(cap)}</div><button class="btn-ghost" id="lb-x">${esc(t("close"))}</button></div>`;
       lb.onclick = (e) => { if (e.target === lb || e.target.id === "lb-x") lb.remove(); };
       $("modal-root").appendChild(lb);
     }
@@ -340,11 +378,11 @@
     function render() {
       const el = $("app");
       if (!dbLoaded) {
-        el.innerHTML = `<div class="center-screen"><div class="auth-box" style="text-align:center;"><div style="font-size:34px;">🧹</div><div style="font-weight:700;margin-top:8px;">Загружаем график...</div></div></div>`;
+        el.innerHTML = `<div class="center-screen"><div class="auth-box" style="text-align:center;"><div style="font-size:34px;">🧹</div><div style="font-weight:700;margin-top:8px;">${esc(t("loadApp"))}</div></div></div>`;
         return;
       }
       if (dbError) {
-        el.innerHTML = `<div class="center-screen"><div class="auth-box"><div style="font-weight:700;margin-bottom:8px;">⚠️ Нет доступа к Firebase</div><div class="muted" style="margin-bottom:12px;"><code>${esc(dbError.message)}</code></div><div class="muted" style="margin-bottom:14px;">Проверь в Firebase → Realtime Database → Rules, чтобы там стояло <code>".read": true</code> и <code>".write": true</code> и была нажата Publish.</div><button class="btn-primary" style="width:100%;" onclick="location.reload()">Обновить</button></div></div>`;
+        el.innerHTML = `<div class="center-screen"><div class="auth-box"><div style="font-weight:700;margin-bottom:8px;">⚠️ Firebase error</div><div class="muted" style="margin-bottom:12px;"><code>${esc(dbError.message)}</code></div><div class="muted" style="margin-bottom:14px;">Check Firebase → Realtime Database → Rules: <code>".read": true</code>, <code>".write": true</code> + Publish.</div><button class="btn-primary" style="width:100%;" onclick="location.reload()">Reload</button></div></div>`;
         return;
       }
       const st = getState();
@@ -367,14 +405,11 @@
       el.innerHTML = `
         <div class="container" style="padding-top:20px;padding-bottom:36px;">
           <div class="card hero-card">
-            <div style="font-size:26px;">🧹</div>
-            <div style="font-size:20px;font-weight:800;">Первый запуск графика</div>
+            <div class="row" style="justify-content:space-between;"><div style="font-size:26px;">🧹</div>${langPickerHtml("su-lang")}</div>
+            <div style="font-size:20px;font-weight:800;margin-top:6px;">Первый запуск графика</div>
             <div class="muted">Придумай пароль себе (Админу), а для соседей сгенерируются простые 4-значные ПИНы.</div>
           </div>
-          <div class="card">
-            <label>Название комнаты</label>
-            <input id="su-room" value="${esc(setupDraft.roomName)}">
-          </div>
+          <div class="card"><label>Название комнаты</label><input id="su-room" value="${esc(setupDraft.roomName)}"></div>
           <div class="card">
             <div class="row" style="justify-content:space-between;margin-bottom:10px;">
               <div><div style="font-weight:700;">Жильцы (в порядке очереди)</div><div class="muted">1-й — Админ (пароль с буквами)</div></div>
@@ -401,23 +436,18 @@
             </div>
           </div>
           <div class="card col">
-            <div>
-              <label>С каких выходных стартуем?</label>
-              <select id="su-wk">
-                <option value="${setupDraft.cur}" ${setupDraft.startWeek===setupDraft.cur?"selected":""}>Эти: ${fmtRange(setupDraft.cur)}</option>
-                <option value="${setupDraft.nxt}" ${setupDraft.startWeek===setupDraft.nxt?"selected":""}>Следующие: ${fmtRange(setupDraft.nxt)}</option>
-              </select>
-            </div>
-            <div>
-              <label>Кто убирается первым?</label>
-              <select id="su-st">
-                ${setupDraft.people.map((p,i)=>`<option value="${i}" ${setupDraft.startIndex===i?"selected":""}>${i+1}. ${esc(p.name||(i===0?"Админ":`Жилец ${i+1}`))}</option>`).join("")}
-              </select>
-            </div>
+            <div><label>С каких выходных стартуем?</label><select id="su-wk">
+              <option value="${setupDraft.cur}" ${setupDraft.startWeek===setupDraft.cur?"selected":""}>Эти: ${fmtRange(setupDraft.cur)}</option>
+              <option value="${setupDraft.nxt}" ${setupDraft.startWeek===setupDraft.nxt?"selected":""}>Следующие: ${fmtRange(setupDraft.nxt)}</option>
+            </select></div>
+            <div><label>Кто убирается первым?</label><select id="su-st">
+              ${setupDraft.people.map((p,i)=>`<option value="${i}" ${setupDraft.startIndex===i?"selected":""}>${i+1}. ${esc(p.name||(i===0?"Админ":`Жилец ${i+1}`))}</option>`).join("")}
+            </select></div>
           </div>
           <button class="btn-primary" id="su-go" style="width:100%;padding:14px;font-size:16px;">Запустить график 🚀</button>
         </div>`;
 
+      bindLangPicker("su-lang");
       bindEye($("su-apw"), $("su-eye"));
       $("su-gen").onclick = () => { const pw = genPw(); setupDraft.people[0].pin = pw; $("su-apw").value = pw; $("su-apw").type = "text"; $("su-eye").textContent = "🙈"; };
       $("su-room").oninput = e => { setupDraft.roomName = e.target.value; };
@@ -443,20 +473,18 @@
         const people = setupDraft.people.map(p => ({ id: p.id, name: p.name.trim(), pin: p.pin.trim(), isAdmin: !!p.isAdmin }));
         const err = validatePeople(people);
         if (err) return showToast(err);
-        $("su-go").disabled = true; $("su-go").textContent = "Сохранение...";
+        $("su-go").disabled = true; $("su-go").textContent = "...";
         try {
           await saveState({
             initialized: true,
             roomName: setupDraft.roomName.trim() || "Комната 1505",
-            people,
-            startWeek: setupDraft.startWeek,
-            anchorWeek: setupDraft.startWeek,
+            people, startWeek: setupDraft.startWeek, anchorWeek: setupDraft.startWeek,
             anchorPersonId: (people[setupDraft.startIndex] || people[0]).id,
             weeks: {}, debts: [], swaps: [], photoChecklist: DEFAULT_SLOTS,
             logs: [{ id: uid("log"), ts: Date.now(), actor: people[0].name, text: "создал график уборки" }]
           });
-          saveAuth(people[0]); setupDraft = null; showToast("Готово! Ты вошёл как Админ.");
-        } catch (e) { $("su-go").disabled = false; $("su-go").textContent = "Запустить график 🚀"; showToast("Ошибка: " + e.message); }
+          saveAuth(people[0]); setupDraft = null; showToast(t("ok"));
+        } catch (e) { $("su-go").disabled = false; $("su-go").textContent = "Запустить график 🚀"; showToast("Error: " + e.message); }
       };
     }
 
@@ -464,29 +492,31 @@
       el.innerHTML = `
         <div class="center-screen">
           <div class="auth-box">
+            <div class="row" style="justify-content:flex-end;margin-bottom:8px;">${langPickerHtml("l-lang")}</div>
             <div style="text-align:center;margin-bottom:18px;">
               <div style="font-size:38px;">🧹</div>
               <div style="font-size:20px;font-weight:800;margin-top:6px;">${esc(st.roomName)}</div>
-              <div class="muted">График уборки по выходным</div>
+              <div class="muted">${esc(t("sub"))}</div>
             </div>
-            <label for="l-pin" style="text-align:center;">4-значный ПИН или пароль админа</label>
+            <label for="l-pin" style="text-align:center;">${esc(t("pinLbl"))}</label>
             <div class="pw-wrap">
               <input id="l-pin" class="pin-input" type="password" maxlength="32" placeholder="••••" autocomplete="current-password">
               <button type="button" class="pw-eye" id="l-eye">👁</button>
             </div>
             <div id="l-err" style="color:#fca5a5;font-size:13px;text-align:center;min-height:20px;margin-top:6px;"></div>
-            <button class="btn-primary" id="l-btn" style="width:100%;margin-top:6px;padding:13px;">Войти</button>
-            <div class="muted" style="text-align:center;margin-top:12px;font-size:12px;">Телефон запомнит вход. Забыл ПИН — спроси у админа.</div>
+            <button class="btn-primary" id="l-btn" style="width:100%;margin-top:6px;padding:13px;">${esc(t("login"))}</button>
+            <div class="muted" style="text-align:center;margin-top:12px;font-size:12px;">${esc(t("loginHint"))}</div>
           </div>
         </div>`;
 
+      bindLangPicker("l-lang");
       const inp = $("l-pin"), err = $("l-err");
       bindEye(inp, $("l-eye"));
       const go = () => {
         const v = inp.value.trim();
-        if (v.length < 4) return (err.textContent = "Минимум 4 символа");
+        if (v.length < 4) return (err.textContent = t("min4"));
         const m = st.people.find(p => String(p.pin) === v);
-        if (!m) { err.textContent = "Неверный ПИН или пароль"; inp.value = ""; inp.focus(); return; }
+        if (!m) { err.textContent = t("badPin"); inp.value = ""; inp.focus(); return; }
         saveAuth(m); currentUser = m; render();
       };
       inp.oninput = () => {
@@ -511,21 +541,25 @@
               <div class="brand-icon">🧹</div>
               <div style="min-width:0;">
                 <div class="brand-title">${esc(st.roomName)}</div>
-                <div class="brand-sub"><span>${esc(currentUser.name)}</span>${currentUser.isAdmin ? `<span class="badge badge-accent" style="padding:1px 6px;font-size:10.5px;">👑 Админ</span>` : ""}</div>
+                <div class="brand-sub"><span>${esc(currentUser.name)}</span>${currentUser.isAdmin ? `<span class="badge badge-accent" style="padding:1px 6px;font-size:10.5px;">👑 ${esc(t("adm"))}</span>` : ""}</div>
               </div>
             </div>
-            <button class="btn-ghost btn-sm" id="logout-btn">Выйти</button>
+            <div class="row" style="gap:6px;flex-shrink:0;">
+              ${langPickerHtml("app-lang")}
+              <button class="btn-ghost btn-sm" id="logout-btn">${esc(t("logout"))}</button>
+            </div>
           </div>
           <div id="tab-content"></div>
         </div>
         <nav class="bottom-nav"><div class="bottom-nav-inner">
-          <button class="nav-btn ${activeTab==="schedule"?"active":""}" data-t="schedule"><span class="nav-icon">📅</span><span>График</span>${incCount?`<span class="nav-dot"></span>`:""}</button>
-          <button class="nav-btn ${activeTab==="history"?"active":""}" data-t="history"><span class="nav-icon">🕘</span><span>История</span></button>
-          <button class="nav-btn ${activeTab==="debts"?"active":""}" data-t="debts"><span class="nav-icon">💸</span><span>Долги${debtSum?` (${debtSum})`:""}</span></button>
-          <button class="nav-btn ${activeTab==="logs"?"active":""}" data-t="logs"><span class="nav-icon">📋</span><span>Журнал</span></button>
-          ${currentUser.isAdmin ? `<button class="nav-btn ${activeTab==="admin"?"active":""}" data-t="admin"><span class="nav-icon">⚙️</span><span>Админка</span></button>` : ""}
+          <button class="nav-btn ${activeTab==="schedule"?"active":""}" data-t="schedule"><span class="nav-icon">📅</span><span>${esc(t("tSched"))}</span>${incCount?`<span class="nav-dot"></span>`:""}</button>
+          <button class="nav-btn ${activeTab==="history"?"active":""}" data-t="history"><span class="nav-icon">🕘</span><span>${esc(t("tHist"))}</span></button>
+          <button class="nav-btn ${activeTab==="debts"?"active":""}" data-t="debts"><span class="nav-icon">💸</span><span>${esc(t("tDebts"))}${debtSum?` (${debtSum})`:""}</span></button>
+          <button class="nav-btn ${activeTab==="logs"?"active":""}" data-t="logs"><span class="nav-icon">📋</span><span>${esc(t("tLogs"))}</span></button>
+          ${currentUser.isAdmin ? `<button class="nav-btn ${activeTab==="admin"?"active":""}" data-t="admin"><span class="nav-icon">⚙️</span><span>${esc(t("tAdmin"))}</span></button>` : ""}
         </div></nav>`;
 
+      bindLangPicker("app-lang");
       $("logout-btn").onclick = () => { clearAuth(); render(); };
       el.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => { activeTab = b.dataset.t; render(); window.scrollTo(0, 0); });
 
@@ -541,9 +575,8 @@
       const curSat = curWeekendSat();
       const displaySat = curSat < st.startWeek ? st.startWeek : curSat;
       const wkNow = displaySat === curSat && isWeekendNow();
-
-      const curP = getWeekPerson(displaySat, st);
-      const curRec = st.weeks[displaySat] || {}, nxtSat = addDays(displaySat, 7), nxtP = getWeekPerson(nxtSat, st);
+      const curP = getWeekPerson(displaySat, st), curRec = st.weeks[displaySat] || {};
+      const nxtSat = addDays(displaySat, 7), nxtP = getWeekPerson(nxtSat, st);
       const inc = st.swaps.filter(s => s.toPersonId === currentUser.id), out = st.swaps.filter(s => s.fromPersonId === currentUser.id);
       const totPh = st.photoChecklist.length;
       const curPh = curRec.photoSlotsDone ? Object.values(curRec.photoSlotsDone).filter(Boolean).length : 0;
@@ -554,57 +587,56 @@
 
       let html = inc.map(sw => `
         <div class="card" style="border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1);">
-          <div class="badge badge-amber" style="margin-bottom:8px;">🔄 Запрос на обмен</div>
-          <div style="font-weight:700;margin-bottom:6px;">${esc(sw.fromPersonName)} предлагает поменяться:</div>
-          <div class="muted" style="color:var(--txt);margin-bottom:10px;">Ты идёшь <b>${fmtRange(sw.fromWeekKey)}</b> ↔ ${esc(sw.fromPersonName)} идёт <b>${fmtRange(sw.toWeekKey)}</b></div>
-          <div class="row"><button class="btn-green btn-sm sw-acc" data-id="${sw.id}">✓ Принять</button><button class="btn-red btn-sm sw-rej" data-id="${sw.id}">✕ Отклонить</button></div>
+          <div class="badge badge-amber" style="margin-bottom:8px;">${esc(t("swReq"))}</div>
+          <div style="font-weight:700;margin-bottom:6px;">${esc(t("swOffer",{n:sw.fromPersonName}))}</div>
+          <div class="muted" style="color:var(--txt);margin-bottom:10px;">${t("swDetail",{a:esc(fmtRange(sw.fromWeekKey)),n:esc(sw.fromPersonName),b:esc(fmtRange(sw.toWeekKey))})}</div>
+          <div class="row"><button class="btn-green btn-sm sw-acc" data-id="${sw.id}">${esc(t("accept"))}</button><button class="btn-red btn-sm sw-rej" data-id="${sw.id}">${esc(t("reject"))}</button></div>
         </div>`).join("");
 
       html += out.map(sw => `
         <div class="card" style="border-color:rgba(129,140,248,.35);">
           <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
-            <div class="muted" style="color:var(--txt);">⏳ Ждём ответа от <b>${esc(sw.toPersonName)}</b>: ${fmtRange(sw.fromWeekKey)} ↔ ${fmtRange(sw.toWeekKey)}</div>
-            <button class="btn-ghost btn-xs sw-can" data-id="${sw.id}">Отменить</button>
+            <div class="muted" style="color:var(--txt);">${t("waitAns",{n:esc(sw.toPersonName)})} ${esc(fmtRange(sw.fromWeekKey))} ↔ ${esc(fmtRange(sw.toWeekKey))}</div>
+            <button class="btn-ghost btn-xs sw-can" data-id="${sw.id}">${esc(t("cancel"))}</button>
           </div>
         </div>`).join("");
 
       html += `
         <div class="card hero-card ${curRec.done?"is-done":""}">
           <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-            <span class="badge ${wkNow?"badge-amber":"badge-accent"}">${wkNow?"🔥 Уборка сейчас (Сб–Вс)":"📅 Ближайшая уборка (Сб–Вс)"}</span>
-            <span class="muted" style="font-weight:700;color:var(--txt);">${fmtRange(displaySat)}</span>
+            <span class="badge ${wkNow?"badge-amber":"badge-accent"}">${esc(wkNow?t("wkNow"):t("wkNext"))}</span>
+            <span class="muted" style="font-weight:700;color:var(--txt);">${esc(fmtRange(displaySat))}</span>
           </div>
           <div style="font-size:24px;font-weight:800;margin:6px 0;">
-            ${curP ? esc(curP.name) : "Нет жильцов"} ${isCurMine ? `<span class="badge badge-accent">Это ты</span>` : ""}
+            ${curP ? esc(curP.name) : esc(t("noPpl"))} ${isCurMine ? `<span class="badge badge-accent">${esc(t("isYou"))}</span>` : ""}
           </div>
           ${curRec.done
-            ? `<div style="margin-bottom:12px;"><span class="badge badge-green">✓ Убрано${curRec.doneByName && curRec.doneByPersonId !== curP?.id ? ` (${esc(curRec.doneByName)}${curRec.inDebt?" в долг":""})` : ""}</span><span class="muted" style="margin-left:6px;">${fmtTime(curRec.doneAt)}</span></div>`
-            : `<div class="muted" style="margin-bottom:12px;">Статус: ещё не отмечено</div>`}
+            ? `<div style="margin-bottom:12px;"><span class="badge badge-green">${esc(t("done"))}${curRec.doneByName && curRec.doneByPersonId !== curP?.id ? ` (${esc(curRec.doneByName)}${curRec.inDebt?` — ${esc(t("inDebtTag"))}`:""})` : ""}</span><span class="muted" style="margin-inline-start:6px;">${fmtTime(curRec.doneAt)}</span></div>`
+            : `<div class="muted" style="margin-bottom:12px;">${esc(t("notDone"))}</div>`}
           <div class="week-actions">
             ${!curRec.done
-              ? (isCurMine || currentUser.isAdmin ? `<button class="btn-green act-done" data-w="${displaySat}">✓ Уборка сделана</button>` : `<button class="btn-amber act-cov" data-w="${displaySat}">🤝 Убрался вместо ${esc(curP?.name||"")}</button>`)
-              : (canUndoCur ? `<button class="btn-ghost btn-sm act-undo" data-w="${displaySat}">↩ Отменить</button>` : "")}
-            <button class="btn-ghost btn-sm act-ph" data-w="${displaySat}">📸 Фотоотчёт (${curPh}/${totPh})</button>
-            ${canSwapHero ? `<button class="btn-ghost btn-sm act-sw" data-w="${displaySat}">🔄 Обмен</button>` : ""}
+              ? (isCurMine || currentUser.isAdmin ? `<button class="btn-green act-done" data-w="${displaySat}">${esc(t("btnDone"))}</button>` : `<button class="btn-amber act-cov" data-w="${displaySat}">${esc(t("btnCoverHero",{n:curP?.name||""}))}</button>`)
+              : (canUndoCur ? `<button class="btn-ghost btn-sm act-undo" data-w="${displaySat}">${esc(t("btnUndo"))}</button>` : "")}
+            <button class="btn-ghost btn-sm act-ph" data-w="${displaySat}">${esc(t("btnPhotoRep"))} (${curPh}/${totPh})</button>
+            ${canSwapHero ? `<button class="btn-ghost btn-sm act-sw" data-w="${displaySat}">${esc(t("btnSwap"))}</button>` : ""}
           </div>
           ${myNext ? `
             <div class="my-turn-pill">
               ${myNext.offset === 0
-                ? `🎯 <b>На этих выходных твоя очередь!</b>`
-                : `🎯 Твоя ближайшая уборка: <b>${fmtRange(myNext.wk)}</b> <span class="muted">(через ${myNext.offset} нед.)</span>`}
+                ? `<b>${esc(t("myNow"))}</b>`
+                : `${esc(t("myNext"))} <b>${esc(fmtRange(myNext.wk))}</b> <span class="muted">(${esc(t("inWeeks",{n:myNext.offset}))})</span>`}
             </div>
           ` : ""}
           <div class="divider"></div>
-          <div class="muted">Следующие (${fmtRange(nxtSat)}): <b style="color:var(--txt);">${esc(nxtP?.name||"—")}</b></div>
+          <div class="muted">${esc(t("nextUp"))} (${esc(fmtRange(nxtSat))}): <b style="color:var(--txt);">${esc(nxtP?.name||"—")}</b></div>
         </div>
-        <div style="font-weight:700;font-size:15px;margin:14px 2px 8px;">Дальше по графику</div>`;
+        <div style="font-weight:700;font-size:15px;margin:14px 2px 8px;">${esc(t("further"))}</div>`;
 
       for (let i = 1; i <= futureShown; i++) {
-        const wk = addDays(displaySat, i * 7);
-        const p = getWeekPerson(wk, st), rec = st.weeks[wk] || {}, mine = p?.id === currentUser.id;
+        const wk = addDays(displaySat, i * 7), p = getWeekPerson(wk, st), rec = st.weeks[wk] || {}, mine = p?.id === currentUser.id;
         const phCnt = rec.photoSlotsDone ? Object.values(rec.photoSlotsDone).filter(Boolean).length : 0;
         const hasSw = st.swaps.some(s => s.fromWeekKey === wk || s.toWeekKey === wk);
-        const badge = rec.done ? `<span class="badge badge-green">✓ Убрано</span>` : `<span class="badge">План</span>`;
+        const badge = rec.done ? `<span class="badge badge-green">${esc(t("done"))}</span>` : `<span class="badge">${esc(t("plan"))}</span>`;
         const canUndo = rec.done && (currentUser.isAdmin || mine || rec.doneByPersonId === currentUser.id);
         const canSwap = !rec.done && p && !p.isDeleted;
 
@@ -612,22 +644,22 @@
           <div class="week-row">
             <div class="week-top">
               <div>
-                <div class="week-dates">${fmtRange(wk)} (Сб–Вс)</div>
-                <div class="week-person"><span>${esc(p?.name||"—")}</span>${mine?`<span class="badge badge-accent">Ты</span>`:""}</div>
-                ${rec.done && rec.doneByName && rec.doneByPersonId !== p?.id ? `<div class="muted">Фактически: <b>${esc(rec.doneByName)}</b>${rec.inDebt?" (в долг)":""}</div>` : ""}
-                ${hasSw ? `<div class="muted" style="color:#fcd34d;">⏳ Запрос на обмен</div>` : ""}
+                <div class="week-dates">${esc(fmtRange(wk))} (${esc(t("satSun"))})</div>
+                <div class="week-person"><span>${esc(p?.name||"—")}</span>${mine?`<span class="badge badge-accent">${esc(t("you"))}</span>`:""}</div>
+                ${rec.done && rec.doneByName && rec.doneByPersonId !== p?.id ? `<div class="muted">${esc(t("actually"))} <b>${esc(rec.doneByName)}</b>${rec.inDebt?` (${esc(t("inDebtTag"))})`:""}</div>` : ""}
+                ${hasSw ? `<div class="muted" style="color:#fcd34d;">${esc(t("swPending"))}</div>` : ""}
               </div>
               <div>${badge}</div>
             </div>
             <div class="week-actions">
-              ${!rec.done ? (mine || currentUser.isAdmin ? `<button class="btn-green btn-sm act-done" data-w="${wk}">✓ Отметить</button>` : `<button class="btn-amber btn-sm act-cov" data-w="${wk}">🤝 За него</button>`) : ""}
-              ${canUndo ? `<button class="btn-ghost btn-sm act-undo" data-w="${wk}">↩ Отменить</button>` : ""}
-              <button class="btn-ghost btn-sm act-ph" data-w="${wk}">📸 Фото (${phCnt}/${totPh})</button>
-              ${canSwap ? `<button class="btn-ghost btn-sm act-sw" data-w="${wk}">🔄 Обмен</button>` : ""}
+              ${!rec.done ? (mine || currentUser.isAdmin ? `<button class="btn-green btn-sm act-done" data-w="${wk}">${esc(t("btnMark"))}</button>` : `<button class="btn-amber btn-sm act-cov" data-w="${wk}">${esc(t("btnCover"))}</button>`) : ""}
+              ${canUndo ? `<button class="btn-ghost btn-sm act-undo" data-w="${wk}">${esc(t("btnUndo"))}</button>` : ""}
+              <button class="btn-ghost btn-sm act-ph" data-w="${wk}">${esc(t("btnPhotos"))} (${phCnt}/${totPh})</button>
+              ${canSwap ? `<button class="btn-ghost btn-sm act-sw" data-w="${wk}">${esc(t("btnSwap"))}</button>` : ""}
             </div>
           </div>`;
       }
-      html += `<button class="btn-ghost" id="more-fut" style="width:100%;">Показать ещё +10 недель</button>`;
+      html += `<button class="btn-ghost" id="more-fut" style="width:100%;">${esc(t("more10"))}</button>`;
       c.innerHTML = html;
 
       $("more-fut").onclick = () => { futureShown += 10; render(); };
@@ -642,49 +674,39 @@
     }
 
     function renderHistory(c, st) {
-      const curSat = curWeekendSat();
-      const displaySat = curSat < st.startWeek ? st.startWeek : curSat;
+      const curSat = curWeekendSat(), displaySat = curSat < st.startWeek ? st.startWeek : curSat;
       const minWeek = [st.startWeek, st.anchorWeek, ...Object.keys(st.weeks)].filter(Boolean).sort()[0] || displaySat;
-      const totalPast = Math.max(0, weeksDiff(minWeek, displaySat));
-      const totPh = st.photoChecklist.length;
+      const totalPast = Math.max(0, weeksDiff(minWeek, displaySat)), totPh = st.photoChecklist.length;
 
-      let html = `<div class="card"><div style="font-weight:700;font-size:17px;">🕘 Прошлые уборки</div><div class="muted">Архив прошедших выходных и фотоотчётов с момента запуска.</div></div>`;
-
+      let html = `<div class="card"><div style="font-weight:700;font-size:17px;">${esc(t("histTitle"))}</div><div class="muted">${esc(t("histSub"))}</div></div>`;
       if (!totalPast) {
-        html += `<div class="card" style="text-align:center;padding:28px 16px;"><div style="font-size:30px;margin-bottom:6px;">📭</div><div style="font-weight:700;">История пока пуста</div><div class="muted">Прошедшие выходные появятся здесь автоматически.</div></div>`;
-        c.innerHTML = html;
-        return;
+        html += `<div class="card" style="text-align:center;padding:28px 16px;"><div style="font-size:30px;margin-bottom:6px;">📭</div><div style="font-weight:700;">${esc(t("histEmpty"))}</div><div class="muted">${esc(t("histEmptySub"))}</div></div>`;
+        c.innerHTML = html; return;
       }
 
       const limit = Math.min(historyShown, totalPast);
       for (let i = 1; i <= limit; i++) {
-        const wk = addDays(displaySat, -i * 7);
-        const p = getWeekPerson(wk, st), rec = st.weeks[wk] || {}, mine = p?.id === currentUser.id;
+        const wk = addDays(displaySat, -i * 7), p = getWeekPerson(wk, st), rec = st.weeks[wk] || {}, mine = p?.id === currentUser.id;
         const phCnt = rec.photoSlotsDone ? Object.values(rec.photoSlotsDone).filter(Boolean).length : 0;
         const canUndo = rec.done && (currentUser.isAdmin || mine || rec.doneByPersonId === currentUser.id);
-
         html += `
           <div class="week-row">
             <div class="week-top">
               <div>
-                <div class="week-dates">${fmtRange(wk)} (Сб–Вс)</div>
-                <div class="week-person"><span>${esc(p?.name||"—")}</span>${mine?`<span class="badge badge-accent">Ты</span>`:""}${p?.isDeleted?`<span class="badge">уехал</span>`:""}</div>
-                ${rec.done && rec.doneByName && rec.doneByPersonId !== p?.id ? `<div class="muted">Фактически: <b>${esc(rec.doneByName)}</b>${rec.inDebt?" (в долг)":""}</div>` : ""}
+                <div class="week-dates">${esc(fmtRange(wk))} (${esc(t("satSun"))})</div>
+                <div class="week-person"><span>${esc(p?.name||"—")}</span>${mine?`<span class="badge badge-accent">${esc(t("you"))}</span>`:""}${p?.isDeleted?`<span class="badge">${esc(t("left"))}</span>`:""}</div>
+                ${rec.done && rec.doneByName && rec.doneByPersonId !== p?.id ? `<div class="muted">${esc(t("actually"))} <b>${esc(rec.doneByName)}</b>${rec.inDebt?` (${esc(t("inDebtTag"))})`:""}</div>` : ""}
               </div>
-              <div>${rec.done ? `<span class="badge badge-green">✓ Убрано</span>` : `<span class="badge badge-red">Не отмечено</span>`}</div>
+              <div>${rec.done ? `<span class="badge badge-green">${esc(t("done"))}</span>` : `<span class="badge badge-red">${esc(t("missed"))}</span>`}</div>
             </div>
             <div class="week-actions">
-              ${!rec.done && (currentUser.isAdmin || mine) ? `<button class="btn-ghost btn-sm act-done" data-w="${wk}">✓ Доотметить</button>` : ""}
-              ${canUndo ? `<button class="btn-ghost btn-sm act-undo" data-w="${wk}">↩ Отменить</button>` : ""}
-              <button class="btn-ghost btn-sm act-ph" data-w="${wk}">📸 Фото (${phCnt}/${totPh})</button>
+              ${!rec.done && (currentUser.isAdmin || mine) ? `<button class="btn-ghost btn-sm act-done" data-w="${wk}">${esc(t("btnMarkOld"))}</button>` : ""}
+              ${canUndo ? `<button class="btn-ghost btn-sm act-undo" data-w="${wk}">${esc(t("btnUndo"))}</button>` : ""}
+              <button class="btn-ghost btn-sm act-ph" data-w="${wk}">${esc(t("btnPhotos"))} (${phCnt}/${totPh})</button>
             </div>
           </div>`;
       }
-
-      if (totalPast > limit) {
-        html += `<button class="btn-ghost" id="more-hist" style="width:100%;">Загрузить ещё старые</button>`;
-      }
-
+      if (totalPast > limit) html += `<button class="btn-ghost" id="more-hist" style="width:100%;">${esc(t("moreOld"))}</button>`;
       c.innerHTML = html;
       if ($("more-hist")) $("more-hist").onclick = () => { historyShown += 10; render(); };
       c.querySelectorAll(".act-done").forEach(b => b.onclick = () => markDone(b.dataset.w));
@@ -699,19 +721,19 @@
       draft.weeks[wk] = { ...(draft.weeks[wk]||{}), assignedPersonId: p.id||null, assignedName: p.name, done: true, doneByPersonId: currentUser.id, doneByName: currentUser.name, doneAt: Date.now(), inDebt: false };
       draft.swaps = draft.swaps.filter(s => s.fromWeekKey !== wk && s.toWeekKey !== wk);
       addLog(draft, currentUser.name, `отметил уборку за ${fmtRange(wk)} (${p.name})`);
-      await saveState(draft); showToast("Уборка отмечена ✓");
+      await saveState(draft); showToast(t("ok"));
     }
 
     function openCover(wk) {
       const st = getState(), p = getWeekPerson(wk, st);
-      if (!p?.id) return showToast("Нельзя записать долг для удалённого жильца");
+      if (!p?.id) return;
       const myDebt = st.debts.find(d => d.debtorId === currentUser.id && d.creditorId === p.id && (d.amount||1) > 0);
-      openModal(`Уборка за ${p.name} (${fmtRange(wk)})`, `
+      openModal(`${t("covTitle",{n:p.name})} (${fmtRange(wk)})`, `
         <div class="col">
-          <div class="muted">Кто убрался: <b>${esc(currentUser.name)}</b></div>
-          ${myDebt ? `<button class="btn-green" id="c-rep">✓ Отработать мой долг перед ${esc(p.name)} (останется ${Math.max(0,(myDebt.amount||1)-1)})</button>` : ""}
-          <button class="btn-amber" id="c-new">📝 В долг (${esc(p.name)} будет должен +1)</button>
-          ${currentUser.isAdmin ? `<button class="btn-ghost" id="c-adm">👑 Просто отметить (Админ, без долга)</button>` : ""}
+          <div class="muted">${esc(t("covWho"))} <b>${esc(currentUser.name)}</b></div>
+          ${myDebt ? `<button class="btn-green" id="c-rep">${esc(t("covRepay",{n:p.name,k:Math.max(0,(myDebt.amount||1)-1)}))}</button>` : ""}
+          <button class="btn-amber" id="c-new">${esc(t("covNew",{n:p.name}))}</button>
+          ${currentUser.isAdmin ? `<button class="btn-ghost" id="c-adm">${esc(t("covAdm"))}</button>` : ""}
         </div>`, () => {
         if (myDebt) $("c-rep").onclick = async () => {
           const cur = getState(), draft = structuredClone(cur);
@@ -720,7 +742,7 @@
           if (idx >= 0) { if ((draft.debts[idx].amount||1) <= 1) draft.debts.splice(idx,1); else draft.debts[idx].amount--; }
           draft.swaps = draft.swaps.filter(s => s.fromWeekKey !== wk && s.toWeekKey !== wk);
           addLog(draft, currentUser.name, `отработал долг за ${p.name} (${fmtRange(wk)})`);
-          await saveState(draft); closeModal(); showToast("Долг погашен ✓");
+          await saveState(draft); closeModal(); showToast(t("ok"));
         };
         $("c-new").onclick = async () => {
           const cur = getState(), draft = structuredClone(cur);
@@ -730,7 +752,7 @@
           draft.weeks[wk] = { ...(draft.weeks[wk]||{}), assignedPersonId: p.id, assignedName: p.name, done: true, doneByPersonId: currentUser.id, doneByName: currentUser.name, doneAt: Date.now(), inDebt: true, debtAction: { type:"create", debtorId: p.id, creditorId: currentUser.id } };
           draft.swaps = draft.swaps.filter(s => s.fromWeekKey !== wk && s.toWeekKey !== wk);
           addLog(draft, currentUser.name, `убрался вместо ${p.name} (${fmtRange(wk)}) в долг`);
-          await saveState(draft); closeModal(); showToast(`Записан долг для ${p.name}`);
+          await saveState(draft); closeModal(); showToast(t("ok"));
         };
         if (currentUser.isAdmin) $("c-adm").onclick = async () => { await markDone(wk); closeModal(); };
       });
@@ -755,7 +777,7 @@
       }
       Object.assign(rec, { done:false, doneByPersonId:null, doneByName:null, doneAt:null, inDebt:false, debtAction:null });
       addLog(draft, currentUser.name, `отменил отметку (${fmtRange(wk)})`);
-      await saveState(draft); showToast("Отметка снята");
+      await saveState(draft); showToast(t("ok"));
     }
 
     function openSwap(wk) {
@@ -770,18 +792,18 @@
       }
       const isMine = tp.id === currentUser.id;
       const list = up.filter(x => x.wk !== wk && (isMine ? x.p.id !== currentUser.id : x.p.id === currentUser.id));
-      if (!list.length) return showToast("Нет подходящих недель для обмена");
+      if (!list.length) return showToast("—");
 
-      openModal("Обмен сменами", `
+      openModal(t("swTitle"), `
         <div class="col">
-          <div class="muted">Дата: <b>${fmtRange(wk)}</b> (дежурит: <b>${esc(tp.name)}</b>)</div>
+          <div class="muted">${t("swChosen",{d:esc(fmtRange(wk)),n:esc(tp.name)})}</div>
           <div>
-            <label>${isMine ? "На чьи выходные меняемся?" : "Какую свою неделю отдаёшь?"}</label>
-            <select id="sw-sel">${list.map(x => `<option value="${x.wk}">${fmtRange(x.wk)} — ${esc(x.p.name)}</option>`).join("")}</select>
+            <label>${esc(isMine ? t("swPickTake") : t("swPickGive"))}</label>
+            <select id="sw-sel">${list.map(x => `<option value="${x.wk}">${esc(fmtRange(x.wk))} — ${esc(x.p.name)}</option>`).join("")}</select>
           </div>
-          <div class="muted" style="font-size:12px;">Второй человек должен нажать «Принять».</div>
-          <button class="btn-primary" id="sw-send">Отправить запрос</button>
-          ${currentUser.isAdmin ? `<button class="btn-amber" id="sw-force">👑 Поменять сразу (Админ)</button>` : ""}
+          <div class="muted" style="font-size:12px;">${esc(t("swNote"))}</div>
+          <button class="btn-primary" id="sw-send">${esc(t("swSend"))}</button>
+          ${currentUser.isAdmin ? `<button class="btn-amber" id="sw-force">${esc(t("swForce"))}</button>` : ""}
         </div>`, () => {
         $("sw-send").onclick = async () => {
           const cur = getState(), owk = $("sw-sel").value, op = getWeekPerson(owk, cur);
@@ -790,7 +812,7 @@
           const draft = structuredClone(cur);
           draft.swaps.push({ id: uid("sw"), fromPersonId: currentUser.id, fromPersonName: currentUser.name, fromWeekKey: fromWk, toPersonId: toP.id, toPersonName: toP.name, toWeekKey: toWk, createdAt: Date.now() });
           addLog(draft, currentUser.name, `предложил обмен ${toP.name}: ${fmtRange(fromWk)} ↔ ${fmtRange(toWk)}`);
-          await saveState(draft); closeModal(); showToast(`Запрос отправлен ${toP.name}`);
+          await saveState(draft); closeModal(); showToast(t("ok"));
         };
         if (currentUser.isAdmin) $("sw-force").onclick = async () => {
           const cur = getState(), owk = $("sw-sel").value, pA = getWeekPerson(wk, cur), pB = getWeekPerson(owk, cur);
@@ -800,7 +822,7 @@
           draft.weeks[owk] = { ...(draft.weeks[owk]||{}), assignedPersonId: pA.id, assignedName: pA.name };
           draft.swaps = draft.swaps.filter(s => ![wk,owk].includes(s.fromWeekKey) && ![wk,owk].includes(s.toWeekKey));
           addLog(draft, currentUser.name, `поменял ${pA.name} (${fmtRange(wk)}) и ${pB.name} (${fmtRange(owk)})`);
-          await saveState(draft); closeModal(); showToast("Поменяны местами ✓");
+          await saveState(draft); closeModal(); showToast(t("ok"));
         };
       });
     }
@@ -816,51 +838,51 @@
         draft.weeks[sw.toWeekKey] = { ...(draft.weeks[sw.toWeekKey]||{}), assignedPersonId: pF.id, assignedName: pF.name };
         draft.swaps = draft.swaps.filter(s => ![sw.fromWeekKey,sw.toWeekKey].includes(s.fromWeekKey) && ![sw.fromWeekKey,sw.toWeekKey].includes(s.toWeekKey));
         addLog(draft, currentUser.name, `принял обмен с ${sw.fromPersonName}: ${fmtRange(sw.fromWeekKey)} ↔ ${fmtRange(sw.toWeekKey)}`);
-        await saveState(draft); showToast("Обмен подтверждён ✓");
+        await saveState(draft); showToast(t("ok"));
       } else {
         addLog(draft, currentUser.name, `отклонил обмен от ${sw.fromPersonName}`);
-        await saveState(draft); showToast("Отклонено");
+        await saveState(draft); showToast(t("ok"));
       }
     }
 
     async function cancelSwap(id) {
       const draft = structuredClone(getState());
       draft.swaps = draft.swaps.filter(s => s.id !== id);
-      await saveState(draft); showToast("Запрос отменён");
+      await saveState(draft); showToast(t("ok"));
     }
 
     async function openPhotos(wk) {
       const st0 = getState(), ap = getWeekPerson(wk, st0), rec0 = st0.weeks[wk] || {};
       const canUp = currentUser.isAdmin || ap?.id === currentUser.id || rec0.doneByPersonId === currentUser.id || !rec0.done;
-      openModal(`Фотоотчёт: ${fmtRange(wk)}`, `
-        <div class="muted" id="ph-st">Загрузка...</div>
+      openModal(`${t("phTitle")}: ${fmtRange(wk)}`, `
+        <div class="muted" id="ph-st">${esc(t("loading"))}</div>
         <div class="photo-grid" id="ph-gr"></div>
-        ${currentUser.isAdmin ? `<div class="divider"></div><button class="btn-red btn-sm" id="ph-clr" style="width:100%;">🗑 Удалить все фото этих выходных</button>` : ""}
+        ${currentUser.isAdmin ? `<div class="divider"></div><button class="btn-red btn-sm" id="ph-clr" style="width:100%;">${esc(t("phClrWeek"))}</button>` : ""}
       `, async () => {
         try {
           const snap = await get(ref(db, `photos/${wk}`));
           photoCache[wk] = snap.val() || {};
           draw();
-        } catch (e) { if ($("ph-st")) $("ph-st").textContent = "Ошибка: " + e.message; }
+        } catch (e) { if ($("ph-st")) $("ph-st").textContent = "Error: " + e.message; }
 
         function draw() {
           const st = getState(), grid = $("ph-gr"), status = $("ph-st");
           if (!grid) return;
-          const saved = photoCache[wk] || {}, map = new Map();
-          for (const sl of st.photoChecklist) map.set(sl.id, sl.label);
-          for (const [k, v] of Object.entries(saved)) if (!map.has(k) && v?.label) map.set(k, v.label);
+          const saved = photoCache[wk] || {}, map = new Map(), rawMap = new Map();
+          for (const sl of st.photoChecklist) { map.set(sl.id, slotLabel(sl)); rawMap.set(sl.id, sl.label); }
+          for (const [k, v] of Object.entries(saved)) if (!map.has(k) && v?.label) { map.set(k, v.label); rawMap.set(k, v.label); }
           const entries = Array.from(map.entries());
           const cnt = entries.filter(([id]) => saved[id]?.dataUrl).length;
-          status.textContent = `Загружено ${cnt} из ${entries.length} • Нажми на фото, чтобы приблизить`;
+          status.textContent = t("phStat", { a: cnt, b: entries.length });
 
           grid.innerHTML = entries.map(([sid, lbl]) => {
-            const p = saved[sid];
+            const p = saved[sid], rawLbl = rawMap.get(sid) || lbl;
             return `
               <div class="photo-slot ${p?"uploaded":""}">
                 <div class="photo-label">${esc(lbl)}</div>
                 ${p ? `<img class="photo-thumb" data-s="${sid}" src="${p.dataUrl}"><div class="muted" style="font-size:11px;">${esc(p.uploadedBy||"")} • ${fmtTime(p.uploadedAt)}</div>` : `<div style="height:80px;display:grid;place-items:center;color:var(--mut);font-size:26px;">📷</div>`}
-                ${canUp ? `<label class="btn-ghost btn-xs" style="margin:0;cursor:pointer;display:inline-flex;justify-content:center;"><span>${p?"Заменить":"Загрузить"}</span><input type="file" accept="image/*" class="ph-in hidden" data-s="${sid}" data-l="${esc(lbl)}"></label>` : ""}
-                ${p && (currentUser.isAdmin || p.uploadedBy === currentUser.name) ? `<button class="btn-red btn-xs ph-dl" data-s="${sid}">Удалить</button>` : ""}
+                ${canUp ? `<label class="btn-ghost btn-xs" style="margin:0;cursor:pointer;display:inline-flex;justify-content:center;"><span>${esc(p?t("phReplace"):t("phUpload"))}</span><input type="file" accept="image/*" class="ph-in hidden" data-s="${sid}" data-l="${esc(rawLbl)}"></label>` : ""}
+                ${p && (currentUser.isAdmin || p.uploadedBy === currentUser.name) ? `<button class="btn-red btn-xs ph-dl" data-s="${sid}">${esc(t("phDel"))}</button>` : ""}
               </div>`;
           }).join("");
 
@@ -870,9 +892,9 @@
           });
           grid.querySelectorAll(".ph-in").forEach(inp => inp.onchange = async e => {
             const f = e.target.files?.[0]; if (!f) return;
-            const span = inp.parentElement.querySelector("span"); span.textContent = "Сжатие...";
+            const span = inp.parentElement.querySelector("span"); span.textContent = t("compressing");
             try {
-              const dataUrl = await compressImg(f); span.textContent = "Отправка...";
+              const dataUrl = await compressImg(f); span.textContent = t("sending");
               const obj = { label: inp.dataset.l, dataUrl, uploadedBy: currentUser.name, uploadedAt: Date.now() };
               await set(ref(db, `photos/${wk}/${inp.dataset.s}`), obj);
               photoCache[wk][inp.dataset.s] = obj;
@@ -884,8 +906,8 @@
                 addLog(draft, currentUser.name, `загрузил фото «${inp.dataset.l}» (${fmtRange(wk)})`);
                 await saveState(draft);
               }
-              showToast("Фото загружено ✓"); draw();
-            } catch (err) { showToast("Ошибка: " + err.message); draw(); }
+              showToast(t("ok")); draw();
+            } catch (err) { showToast("Error: " + err.message); draw(); }
           });
           grid.querySelectorAll(".ph-dl").forEach(b => b.onclick = async () => {
             const sid = b.dataset.s;
@@ -894,34 +916,34 @@
             const draft = structuredClone(getState());
             if (draft.weeks[wk]?.photoSlotsDone) {
               delete draft.weeks[wk].photoSlotsDone[sid];
-              addLog(draft, currentUser.name, `удалил фото «${map.get(sid)}» (${fmtRange(wk)})`);
+              addLog(draft, currentUser.name, `удалил фото «${rawMap.get(sid)}» (${fmtRange(wk)})`);
               await saveState(draft);
             }
-            showToast("Удалено"); draw();
+            showToast(t("ok")); draw();
           });
         }
 
         if (currentUser.isAdmin) $("ph-clr").onclick = async () => {
-          if (!confirm(`Удалить все фото за ${fmtRange(wk)}?`)) return;
+          if (!confirm(`Delete all photos for ${fmtRange(wk)}?`)) return;
           await remove(ref(db, `photos/${wk}`)); photoCache[wk] = {};
           const draft = structuredClone(getState());
           if (draft.weeks[wk]) { delete draft.weeks[wk].photoSlotsDone; addLog(draft, currentUser.name, `очистил фото за ${fmtRange(wk)}`); await saveState(draft); }
-          showToast("Очищено"); draw();
+          showToast(t("ok")); draw();
         };
       });
     }
 
     function renderDebts(c, st) {
-      let html = `<div class="card"><div style="font-weight:700;font-size:17px;">💸 Долги по уборкам</div><div class="muted">Появляются при уборке кнопкой «За него». Закрываются отработкой или вручную.</div></div>`;
+      let html = `<div class="card"><div style="font-weight:700;font-size:17px;">${esc(t("debtsTitle"))}</div><div class="muted">${esc(t("debtsSub"))}</div></div>`;
       if (!st.debts.length) {
-        html += `<div class="card" style="text-align:center;padding:26px;"><div style="font-size:30px;">✨</div><div style="font-weight:700;">Долгов нет</div></div>`;
+        html += `<div class="card" style="text-align:center;padding:26px;"><div style="font-size:30px;">✨</div><div style="font-weight:700;">${esc(t("noDebts"))}</div></div>`;
       } else {
         html += st.debts.map(d => {
           const can = currentUser.isAdmin || d.creditorId === currentUser.id;
           return `
             <div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;">
-              <div><div style="font-weight:700;">${esc(d.debtorName)} → должен ${esc(d.creditorName)}</div><div class="muted">Уборок: <b style="color:#fbbf24;">${d.amount||1}</b></div></div>
-              ${can ? `<div class="row">${currentUser.isAdmin?`<button class="btn-ghost btn-xs d-plus" data-id="${d.id}">+1</button>`:""}<button class="btn-green btn-sm d-min" data-id="${d.id}">✓ Погасить (−1)</button></div>` : `<span class="badge">Закрывает ${esc(d.creditorName)}</span>`}
+              <div><div style="font-weight:700;">${esc(d.debtorName)} ${esc(t("owes"))} ${esc(d.creditorName)}</div><div class="muted">${esc(t("cleanings"))} <b style="color:#fbbf24;">${d.amount||1}</b></div></div>
+              ${can ? `<div class="row">${currentUser.isAdmin?`<button class="btn-ghost btn-xs d-plus" data-id="${d.id}">+1</button>`:""}<button class="btn-green btn-sm d-min" data-id="${d.id}">${esc(t("settle"))}</button></div>` : `<span class="badge">${esc(t("settledBy",{n:d.creditorName}))}</span>`}
             </div></div>`;
         }).join("");
       }
@@ -944,7 +966,7 @@
         const d = draft.debts[idx];
         if ((d.amount||1) <= 1) draft.debts.splice(idx,1); else d.amount--;
         addLog(draft, currentUser.name, `закрыл 1 долг (${d.debtorName} → ${d.creditorName})`);
-        await saveState(draft); showToast("Погашено ✓");
+        await saveState(draft); showToast(t("ok"));
       });
       c.querySelectorAll(".d-plus").forEach(b => b.onclick = async () => {
         const draft = structuredClone(getState()), d = draft.debts.find(x => x.id === b.dataset.id);
@@ -955,20 +977,20 @@
       });
       if ($("d-add")) $("d-add").onclick = async () => {
         const fid = $("d-f").value, tid = $("d-t").value;
-        if (fid === tid) return showToast("Нельзя быть должным себе");
+        if (fid === tid) return showToast("Error");
         const st2 = getState(), p1 = st2.people.find(x=>x.id===fid), p2 = st2.people.find(x=>x.id===tid), draft = structuredClone(st2);
         const ex = draft.debts.find(d => d.debtorId === fid && d.creditorId === tid);
         if (ex) ex.amount = (ex.amount||1) + 1;
         else draft.debts.push({ id: uid("debt"), debtorId: fid, debtorName: p1.name, creditorId: tid, creditorName: p2.name, amount: 1, createdAt: Date.now() });
         addLog(draft, currentUser.name, `записал долг: ${p1.name} → ${p2.name}`);
-        await saveState(draft); showToast("Записано");
+        await saveState(draft); showToast(t("ok"));
       };
     }
 
     function renderLogs(c, st) {
-      c.innerHTML = `<div class="card"><div style="font-weight:700;font-size:17px;">📋 Журнал</div><div class="muted">Последние ${st.logs.length} событий.</div></div>` +
-        (!st.logs.length ? `<div class="card muted" style="text-align:center;">Пока пусто</div>` :
-          `<div class="card" style="padding:6px 14px;">${st.logs.map(l => `<div style="padding:9px 0;border-bottom:1px solid var(--bd);font-size:13.5px;"><span class="muted" style="font-size:12px;margin-right:6px;">${fmtTime(l.ts)}</span><b>${esc(l.actor)}</b> ${esc(l.text)}</div>`).join("")}</div>`);
+      c.innerHTML = `<div class="card"><div style="font-weight:700;font-size:17px;">${esc(t("logsTitle"))}</div><div class="muted">${esc(t("logsSub",{n:st.logs.length}))}</div></div>` +
+        (!st.logs.length ? `<div class="card muted" style="text-align:center;">${esc(t("logsEmpty"))}</div>` :
+          `<div class="card" style="padding:6px 14px;">${st.logs.map(l => `<div style="padding:9px 0;border-bottom:1px solid var(--bd);font-size:13.5px;"><span class="muted" style="font-size:12px;margin-inline-end:6px;">${fmtTime(l.ts)}</span><b>${esc(l.actor)}</b> ${esc(l.text)}</div>`).join("")}</div>`);
     }
 
     function renderAdmin(c, st) {
@@ -1001,7 +1023,7 @@
 
         <div class="card col">
           <div style="font-weight:700;font-size:16px;">🔄 Синхронизировать очередь</div>
-          <div><label>Точка отсчёта</label><select id="sy-w"><option value="${curSat}">${fmtRange(curSat)} (ближайшие)</option><option value="${nxtSat}">${fmtRange(nxtSat)} (следующие)</option></select></div>
+          <div><label>Точка отсчёта</label><select id="sy-w"><option value="${curSat}">${esc(fmtRange(curSat))} (ближайшие)</option><option value="${nxtSat}">${esc(fmtRange(nxtSat))} (следующие)</option></select></div>
           <div><label>Кто дежурит?</label><select id="sy-p">${st.people.map(p=>`<option value="${p.id}" ${curP?.id===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
           <button class="btn-green btn-sm" id="sy-go">Применить отсчёт</button>
         </div>
@@ -1011,7 +1033,7 @@
           <div class="col" style="margin-bottom:10px;">
             ${st.photoChecklist.map((sl,i)=>`
               <div class="row" style="justify-content:space-between;background:var(--soft);padding:8px 10px;border-radius:10px;">
-                <span style="font-size:14px;">${i+1}. ${esc(sl.label)}</span>
+                <span style="font-size:14px;">${i+1}. ${esc(slotLabel(sl))}</span>
                 <div class="row"><button class="btn-ghost btn-xs s-ren" data-id="${sl.id}">✏️</button><button class="btn-red btn-xs s-del" data-id="${sl.id}">✕</button></div>
               </div>`).join("")}
           </div>
@@ -1037,7 +1059,7 @@
         [draft.people[i], draft.people[j]] = [draft.people[j], draft.people[i]];
         if (!draft.weeks[curSat]?.done && curP?.id) { draft.anchorWeek = curSat; draft.anchorPersonId = curP.id; }
         addLog(draft, currentUser.name, "изменил порядок очереди");
-        await saveState(draft); showToast("Порядок обновлён");
+        await saveState(draft); showToast(t("ok"));
       });
 
       c.querySelectorAll(".a-ed").forEach(b => b.onclick = () => {
@@ -1062,13 +1084,13 @@
             else pi.value = genPin(getState().people);
           };
           $("ed-s").onclick = async () => {
-            const cur = getState(), draft = structuredClone(cur), t = draft.people.find(x => x.id === p.id);
-            const oldN = t.name; t.name = $("ed-n").value.trim(); t.pin = pi.value.trim();
+            const cur = getState(), draft = structuredClone(cur), tP = draft.people.find(x => x.id === p.id);
+            const oldN = tP.name; tP.name = $("ed-n").value.trim(); tP.pin = pi.value.trim();
             const err = validatePeople(draft.people); if (err) return showToast(err);
-            for (const d of draft.debts) { if (d.debtorId === p.id) d.debtorName = t.name; if (d.creditorId === p.id) d.creditorName = t.name; }
-            for (const sw of draft.swaps) { if (sw.fromPersonId === p.id) sw.fromPersonName = t.name; if (sw.toPersonId === p.id) sw.toPersonName = t.name; }
-            addLog(draft, currentUser.name, `обновил профиль ${oldN}${oldN!==t.name?` → ${t.name}`:""}`);
-            await saveState(draft); if (p.id === currentUser.id) saveAuth(t); closeModal(); showToast("Сохранено ✓");
+            for (const d of draft.debts) { if (d.debtorId === p.id) d.debtorName = tP.name; if (d.creditorId === p.id) d.creditorName = tP.name; }
+            for (const sw of draft.swaps) { if (sw.fromPersonId === p.id) sw.fromPersonName = tP.name; if (sw.toPersonId === p.id) sw.toPersonName = tP.name; }
+            addLog(draft, currentUser.name, `обновил профиль ${oldN}${oldN!==tP.name?` → ${tP.name}`:""}`);
+            await saveState(draft); if (p.id === currentUser.id) saveAuth(tP); closeModal(); showToast(t("ok"));
           };
         });
       });
@@ -1076,11 +1098,11 @@
       c.querySelectorAll(".a-adm").forEach(b => b.onclick = async () => {
         const cur = getState(), p = cur.people.find(x => x.id === b.dataset.id); if (!p) return;
         if (p.isAdmin && cur.people.filter(x => x.isAdmin).length <= 1) return showToast("Должен остаться хотя бы 1 Админ!");
-        const draft = structuredClone(cur), t = draft.people.find(x => x.id === p.id);
-        t.isAdmin = !t.isAdmin;
-        if (!t.isAdmin && !/^\d{4}$/.test(String(t.pin))) t.pin = genPin(draft.people);
-        addLog(draft, currentUser.name, t.isAdmin ? `выдал админку ${t.name}` : `снял админку с ${t.name}`);
-        await saveState(draft); showToast(t.isAdmin ? "Админка выдана (смени пароль через ✏️)" : "Админка снята");
+        const draft = structuredClone(cur), tP = draft.people.find(x => x.id === p.id);
+        tP.isAdmin = !tP.isAdmin;
+        if (!tP.isAdmin && !/^\d{4}$/.test(String(tP.pin))) tP.pin = genPin(draft.people);
+        addLog(draft, currentUser.name, tP.isAdmin ? `выдал админку ${tP.name}` : `снял админку с ${tP.name}`);
+        await saveState(draft); showToast(t("ok"));
       });
 
       c.querySelectorAll(".a-del").forEach(b => b.onclick = () => {
@@ -1104,7 +1126,7 @@
             }
             if (!draft.people.some(x => x.id === draft.anchorPersonId)) { draft.anchorWeek = curSat; draft.anchorPersonId = draft.people[0]?.id || ""; }
             addLog(draft, currentUser.name, `удалил аккаунт ${p.name}`);
-            await saveState(draft); if (p.id === currentUser.id) clearAuth(); closeModal(); showToast("Удалено");
+            await saveState(draft); if (p.id === currentUser.id) clearAuth(); closeModal(); showToast(t("ok"));
           };
         });
       });
@@ -1113,7 +1135,7 @@
         const ap = genPin(getState().people);
         openModal("Добавить жильца", `
           <div class="col">
-            <div><label>Имя</label><input id="ad-n" placeholder="Максим"></div>
+            <div><label>Имя</label><input id="ad-n" placeholder="Али"></div>
             <div><label>ПИН (4 цифры)</label><div class="row"><input id="ad-p" value="${ap}" maxlength="4" inputmode="numeric"><button class="btn-ghost btn-sm" id="ad-g">🎲</button></div></div>
             <button class="btn-primary" id="ad-s">Добавить</button>
           </div>`, () => {
@@ -1128,7 +1150,7 @@
             const cp = getWeekPerson(curSat, cur);
             if (cp?.id && draft.people.some(x => x.id === cp.id)) { draft.anchorWeek = curSat; draft.anchorPersonId = cp.id; }
             addLog(draft, currentUser.name, `добавил жильца ${nm}`);
-            await saveState(draft); closeModal(); showToast(`${nm} добавлен (ПИН: ${pn})`);
+            await saveState(draft); closeModal(); showToast(`${nm} (${pn})`);
           };
         });
       };
@@ -1141,29 +1163,29 @@
         if (wk < draft.startWeek) draft.startWeek = wk;
         draft.anchorWeek = wk; draft.anchorPersonId = p.id;
         addLog(draft, currentUser.name, `синхронизировал: ${fmtRange(wk)} → ${p.name}`);
-        await saveState(draft); showToast("Очередь обновлена ✓");
+        await saveState(draft); showToast(t("ok"));
       };
 
       $("s-add").onclick = async () => {
         const lbl = $("s-new").value.trim(); if (!lbl) return;
         const draft = structuredClone(getState()); draft.photoChecklist.push({ id: uid("slot"), label: lbl });
-        addLog(draft, currentUser.name, `добавил фото-слот «${lbl}»`); await saveState(draft); showToast("Добавлено");
+        addLog(draft, currentUser.name, `добавил фото-слот «${lbl}»`); await saveState(draft); showToast(t("ok"));
       };
       c.querySelectorAll(".s-ren").forEach(b => b.onclick = async () => {
         const draft = structuredClone(getState()), sl = draft.photoChecklist.find(x => x.id === b.dataset.id);
         const nxt = prompt("Новое название:", sl?.label); if (!nxt?.trim()) return;
-        sl.label = nxt.trim(); await saveState(draft); showToast("Переименовано");
+        sl.label = nxt.trim(); await saveState(draft); showToast(t("ok"));
       });
       c.querySelectorAll(".s-del").forEach(b => b.onclick = async () => {
         const cur = getState(); if (cur.photoChecklist.length <= 1) return showToast("Нужен хотя бы 1 слот");
         const draft = structuredClone(cur), rem = draft.photoChecklist.find(x => x.id === b.dataset.id);
         draft.photoChecklist = draft.photoChecklist.filter(x => x.id !== b.dataset.id);
-        addLog(draft, currentUser.name, `удалил слот «${rem?.label||""}»`); await saveState(draft); showToast("Удалено");
+        addLog(draft, currentUser.name, `удалил слот «${rem?.label||""}»`); await saveState(draft); showToast(t("ok"));
       });
 
       $("r-save").onclick = async () => {
         const n = $("r-name").value.trim(); if (!n) return;
-        const draft = structuredClone(getState()); draft.roomName = n; await saveState(draft); showToast("Сохранено");
+        const draft = structuredClone(getState()); draft.roomName = n; await saveState(draft); showToast(t("ok"));
       };
       $("c-old").onclick = async () => {
         const cut = addDays(curSat, -42); if (!confirm(`Удалить фото старше ${fmtRange(cut)}?`)) return;
@@ -1171,18 +1193,18 @@
         for (const [wk, rec] of Object.entries(draft.weeks)) {
           if (wk < cut && rec.photoSlotsDone) { await remove(ref(db, `photos/${wk}`)); delete photoCache[wk]; delete rec.photoSlotsDone; cnt++; }
         }
-        addLog(draft, currentUser.name, `удалил старые фото (${cnt} нед.)`); await saveState(draft); showToast(`Удалено недель: ${cnt}`);
+        addLog(draft, currentUser.name, `удалил старые фото (${cnt} нед.)`); await saveState(draft); showToast(t("ok"));
       };
       $("c-all").onclick = async () => {
         if (!confirm("Удалить ВСЕ фото?")) return;
         await remove(ref(db, "photos")); photoCache = {};
         const draft = structuredClone(getState()); for (const r of Object.values(draft.weeks)) delete r.photoSlotsDone;
-        addLog(draft, currentUser.name, "удалил все фото"); await saveState(draft); showToast("Все фото удалены");
+        addLog(draft, currentUser.name, "удалил все фото"); await saveState(draft); showToast(t("ok"));
       };
       $("c-rst").onclick = async () => {
         if (!confirm("Полный сброс всех недель, долгов, журнала и фото?") || !confirm("Точно сбрасываем?")) return;
         await remove(ref(db, "photos")); await remove(stateRef);
-        photoCache = {}; clearAuth(); setupDraft = null; showToast("База сброшена");
+        photoCache = {}; clearAuth(); setupDraft = null; showToast(t("ok"));
       };
     }
   </script>
