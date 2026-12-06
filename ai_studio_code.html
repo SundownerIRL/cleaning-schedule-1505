@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>График уборки — 1505</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧹</text></svg>">
+  <style>
+    :root {
+      --bg:#0b1020; --soft:#11182d; --card:#161f38; --card2:#1c2747;
+      --bd:rgba(255,255,255,.1); --txt:#eef2ff; --mut:#94a3b8;
+      --acc:#6366f1; --acc2:#818cf8; --grn:#22c55e; --amb:#f59e0b; --red:#ef4444;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top,#172042 0%,var(--bg) 55%); color:var(--txt); min-height:100vh; line-height:1.45; padding-bottom:88px; }
+    .container { max-width:680px; margin:0 auto; padding:14px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; padding:11px 14px; background:rgba(22,31,56,.85); backdrop-filter:blur(12px); border:1px solid var(--bd); border-radius:16px; position:sticky; top:8px; z-index:20; }
+    .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+    .brand-icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,var(--acc),#4f46e5); display:grid; place-items:center; font-size:19px; flex-shrink:0; }
+    .brand-title { font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .brand-sub { font-size:12px; color:var(--mut); display:flex; align-items:center; gap:6px; }
+    button { font-family:inherit; cursor:pointer; border:none; border-radius:11px; font-weight:600; font-size:14px; color:var(--txt); background:var(--card2); padding:10px 14px; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:transform .1s,opacity .15s; }
+    button:active { transform:scale(.97); }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .btn-primary { background:linear-gradient(135deg,var(--acc),#4f46e5); box-shadow:0 4px 14px rgba(99,102,241,.35); }
+    .btn-green { background:linear-gradient(135deg,#22c55e,#16a34a); }
+    .btn-amber { background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.35); }
+    .btn-red { background:rgba(239,68,68,.18); color:#fca5a5; border:1px solid rgba(239,68,68,.32); }
+    .btn-ghost { background:rgba(255,255,255,.06); border:1px solid var(--bd); }
+    .btn-sm { padding:7px 11px; font-size:12.5px; border-radius:9px; }
+    .btn-xs { padding:5px 8px; font-size:12px; border-radius:7px; }
+    input,select { font-family:inherit; font-size:15px; color:var(--txt); background:rgba(9,13,28,.75); border:1px solid var(--bd); border-radius:11px; padding:10px 12px; width:100%; outline:none; }
+    input:focus,select:focus { border-color:var(--acc2); }
+    label { display:block; font-size:12.5px; color:var(--mut); margin-bottom:5px; font-weight:500; }
+    .pw-wrap { position:relative; display:flex; align-items:center; width:100%; }
+    .pw-wrap input { padding-right:42px; }
+    .pw-eye { position:absolute; right:5px; background:transparent; padding:6px 8px; font-size:16px; color:var(--mut); }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:16px; padding:15px; margin-bottom:12px; }
+    .hero-card { background:linear-gradient(145deg,rgba(99,102,241,.22),rgba(22,31,56,.96)); border-color:rgba(129,140,248,.35); padding:18px; }
+    .hero-card.is-done { background:linear-gradient(145deg,rgba(34,197,94,.18),rgba(22,31,56,.96)); border-color:rgba(34,197,94,.35); }
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600; background:rgba(255,255,255,.08); color:var(--mut); }
+    .badge-accent { background:rgba(99,102,241,.22); color:#c7d2fe; }
+    .badge-green { background:rgba(34,197,94,.15); color:#86efac; }
+    .badge-amber { background:rgba(245,158,11,.15); color:#fcd34d; }
+    .badge-red { background:rgba(239,68,68,.15); color:#fca5a5; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(11,16,32,.93); backdrop-filter:blur(16px); border-top:1px solid var(--bd); display:flex; justify-content:center; z-index:30; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+    .bottom-nav-inner { width:100%; max-width:680px; display:flex; gap:4px; }
+    .nav-btn { flex:1; background:transparent; color:var(--mut); flex-direction:column; gap:3px; padding:7px 4px; font-size:11px; border-radius:10px; position:relative; }
+    .nav-btn.active { color:#fff; background:rgba(99,102,241,.16); }
+    .nav-icon { font-size:18px; line-height:1; }
+    .nav-dot { position:absolute; top:5px; right:calc(50% - 16px); width:8px; height:8px; border-radius:50%; background:var(--amb); }
+    .week-row { display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:14px; background:var(--card); border:1px solid var(--bd); margin-bottom:10px; }
+    .week-row.current { border-color:rgba(129,140,248,.55); background:rgba(30,41,78,.9); }
+    .week-row.past { opacity:.85; }
+    .week-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .week-dates { font-size:13px; color:var(--mut); font-weight:600; }
+    .week-person { font-size:18px; font-weight:700; margin-top:2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .week-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin-top:10px; }
+    .photo-slot { background:var(--soft); border:1px dashed rgba(255,255,255,.18); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; text-align:center; }
+    .photo-slot.uploaded { border-style:solid; border-color:rgba(34,197,94,.45); background:rgba(34,197,94,.06); }
+    .photo-thumb { width:100%; height:112px; object-fit:cover; border-radius:8px; background:#000; cursor:zoom-in; }
+    .photo-label { font-size:12.5px; font-weight:600; }
+    .center-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px; }
+    .auth-box { width:100%; max-width:430px; background:var(--card); border:1px solid var(--bd); border-radius:20px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.45); }
+    .pin-input { text-align:center; font-size:20px; letter-spacing:3px; font-weight:700; padding:13px 42px 13px 14px; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(4,7,18,.78); backdrop-filter:blur(6px); display:flex; align-items:flex-end; justify-content:center; z-index:60; padding:12px; }
+    @media (min-width:600px) { .modal-backdrop { align-items:center; } }
+    .modal { width:100%; max-width:520px; max-height:90vh; overflow-y:auto; background:var(--card); border:1px solid var(--bd); border-radius:20px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px; }
+    .modal-title { font-size:17px; font-weight:700; }
+    .lightbox { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:80; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; }
+    .lightbox img { max-width:100%; max-height:78vh; border-radius:12px; object-fit:contain; }
+    .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#1e293b; border:1px solid rgba(255,255,255,.16); color:#fff; padding:10px 16px; border-radius:12px; font-size:13.5px; font-weight:600; z-index:100; box-shadow:0 12px 30px rgba(0,0,0,.45); max-width:92vw; text-align:center; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .col { display:flex; flex-direction:column; gap:8px; }
+    .muted { color:var(--mut); font-size:13px; }
+    .divider { height:1px; background:var(--bd); margin:14px 0; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getDatabase, ref, onValue, get, set, remove } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD989JwDcH4RhqZZY_HA5x_zt6FAdgts0s",
+      authDomain: "cleaning-schedule-1505.firebaseapp.com",
+      databaseURL: "https://cleaning-schedule-1505-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "cleaning-schedule-1505",
+      storageBucket: "cleaning-schedule-1505.firebasestorage.app",
+      messagingSenderId: "572968389162",
+      appId: "1:572968389162:web:1dd166fcaef0ddfab31153"
+    };
+
+    const db = getDatabase(initializeApp(firebaseConfig));
+    const stateRef = ref(db, "state");
+    const AUTH_KEY = "cleaning_1505_auth_v1";
+    const MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+    const DEFAULT_SLOTS = [
+      { id: "toilet_closed", label: "Туалет (крышка закрыта)" },
+      { id: "toilet_open", label: "Туалет (крышка открыта)" },
+      { id: "shower", label: "Душ" },
+      { id: "sink", label: "Раковина" },
+      { id: "hallway", label: "Коридор" }
+    ];
+
+    let dbState = null, dbLoaded = false, dbError = null;
+    let currentUser = null, activeTab = "schedule";
+    let pastShown = 3, futureShown = 12, photoCache = {}, setupDraft = null, toastTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const toArr = (v) => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : []);
+    const uid = (p="id") => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,6)}`;
+
+    function cleanFb(v) {
+      if (v === undefined) return null;
+      if (v === null || typeof v !== "object") return v;
+      if (Array.isArray(v)) return v.map(cleanFb);
+      const o = {};
+      for (const [k, val] of Object.entries(v)) if (val !== undefined) o[k] = cleanFb(val);
+      return o;
+    }
+
+    function showToast(msg) {
+      $("toast-root").innerHTML = `<div class="toast">${esc(msg)}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $("toast-root").innerHTML = ""; }, 2800);
+    }
+
+    function bindEye(inp, btn) {
+      btn.onclick = () => {
+        const pw = inp.type === "password";
+        inp.type = pw ? "text" : "password";
+        btn.textContent = pw ? "🙈" : "👁";
+      };
+    }
+
+    const parseYMD = (s) => { const [y,m,d] = s.split("-").map(Number); return new Date(Date.UTC(y, m-1, d)); };
+    const toYMD = (dt) => `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,"0")}-${String(dt.getUTCDate()).padStart(2,"0")}`;
+    const addDays = (ymd, n) => { const d = parseYMD(ymd); d.setUTCDate(d.getUTCDate() + n); return toYMD(d); };
+    const weeksDiff = (a, b) => Math.round((parseYMD(b) - parseYMD(a)) / 604800000);
+
+    function localToday() {
+      const n = new Date();
+      return {
+        ymd: `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`,
+        dow: n.getDay()
+      };
+    }
+    function curWeekendSat() {
+      const { ymd, dow } = localToday();
+      return addDays(ymd, dow === 0 ? -1 : (dow === 6 ? 0 : 6 - dow));
+    }
+    const isWeekendNow = () => { const d = localToday().dow; return d === 0 || d === 6; };
+
+    function fmtRange(satYMD) {
+      const a = parseYMD(satYMD), b = parseYMD(addDays(satYMD, 1));
+      const m1 = MONTHS[a.getUTCMonth()], m2 = MONTHS[b.getUTCMonth()], yr = new Date().getFullYear();
+      let s = m1 === m2 ? `${a.getUTCDate()}–${b.getUTCDate()} ${m1}` : `${a.getUTCDate()} ${m1} — ${b.getUTCDate()} ${m2}`;
+      if (a.getUTCFullYear() !== yr || b.getUTCFullYear() !== yr) s += ` ${b.getUTCFullYear()}`;
+      return s;
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return "";
+      const d = new Date(ts), p = n => String(n).padStart(2, "0");
+      return `${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function genPin(list) {
+      const used = new Set(list.map(p => String(p.pin)));
+      for (let i = 0; i < 300; i++) {
+        const pin = String(1000 + Math.floor(Math.random() * 9000));
+        if (!used.has(pin)) return pin;
+      }
+      return "9999";
+    }
+
+    function genPw(len = 9) {
+      const cs = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: len }, () => cs[Math.floor(Math.random() * cs.length)]).join("");
+    }
+
+    function validatePeople(people) {
+      for (const p of people) {
+        if (!p.name.trim()) return "Заполни имена всех жильцов!";
+        const c = String(p.pin || "").trim();
+        if (p.isAdmin && (c.length < 4 || c.length > 32)) return `Пароль админа (${p.name}) должен быть 4–32 символа!`;
+        if (!p.isAdmin && !/^\d{4}$/.test(c)) return `У жильца ${p.name} должен быть ПИН ровно из 4 цифр!`;
+      }
+      const seen = new Set();
+      for (const p of people) {
+        const c = String(p.pin).trim();
+        if (seen.has(c)) return "Пароли и ПИН-коды не должны повторяться!";
+        seen.add(c);
+      }
+      for (const adm of people.filter(p => p.isAdmin && String(p.pin).length > 4)) {
+        const pref = String(adm.pin).slice(0, 4);
+        const hit = people.find(x => x.id !== adm.id && !x.isAdmin && String(x.pin) === pref);
+        if (hit) return `Пароль админа начинается с ПИНа жильца ${hit.name} (${pref})`;
+      }
+      return null;
+    }
+
+    function getState() {
+      if (!dbState) return null;
+      return {
+        initialized: Boolean(dbState.initialized),
+        roomName: dbState.roomName || "Комната 1505",
+        people: toArr(dbState.people),
+        anchorWeek: dbState.anchorWeek || curWeekendSat(),
+        anchorPersonId: dbState.anchorPersonId || "",
+        weeks: dbState.weeks && typeof dbState.weeks === "object" ? dbState.weeks : {},
+        debts: toArr(dbState.debts),
+        swaps: toArr(dbState.swaps),
+        photoChecklist: toArr(dbState.photoChecklist).length ? toArr(dbState.photoChecklist) : DEFAULT_SLOTS,
+        logs: toArr(dbState.logs)
+      };
+    }
+
+    function getWeekPerson(satYMD, st) {
+      const curSat = curWeekendSat(), rec = st.weeks?.[satYMD];
+      if (rec && (rec.assignedPersonId || rec.assignedName)) {
+        const f = st.people.find(p => p.id === rec.assignedPersonId);
+        if (f) return { id: f.id, name: f.name, isDeleted: false };
+        const hasPh = rec.photoSlotsDone && Object.keys(rec.photoSlotsDone).length > 0;
+        if (satYMD < curSat || rec.done || hasPh) return { id: null, name: rec.assignedName || "Бывший жилец", isDeleted: true };
+      }
+      if (!st.people.length) return null;
+      let aIdx = st.people.findIndex(p => p.id === st.anchorPersonId);
+      if (aIdx < 0) aIdx = 0;
+      const idx = ((aIdx + weeksDiff(st.anchorWeek, satYMD)) % st.people.length + st.people.length) % st.people.length;
+      const p = st.people[idx];
+      return { id: p.id, name: p.name, isDeleted: false };
+    }
+
+    function freezePast(draft, oldSt) {
+      const curSat = curWeekendSat();
+      if (!draft.weeks) draft.weeks = {};
+      let w = oldSt.anchorWeek, guard = 0;
+      while (w < curSat && guard++ < 180) {
+        if (!draft.weeks[w] || (!draft.weeks[w].assignedPersonId && !draft.weeks[w].assignedName)) {
+          const oldP = getWeekPerson(w, oldSt);
+          if (oldP) draft.weeks[w] = { ...(draft.weeks[w] || {}), assignedPersonId: oldP.id || null, assignedName: oldP.name };
+        }
+        w = addDays(w, 7);
+      }
+      const valid = new Set(draft.people.map(p => p.id));
+      for (const [wk, rec] of Object.entries(draft.weeks)) {
+        const hasPh = rec.photoSlotsDone && Object.keys(rec.photoSlotsDone).length > 0;
+        if (wk >= curSat && !rec.done && !hasPh && rec.assignedPersonId && !valid.has(rec.assignedPersonId)) delete draft.weeks[wk];
+      }
+    }
+
+    function addLog(draft, actor, text) {
+      const logs = toArr(draft.logs);
+      logs.unshift({ id: uid("log"), ts: Date.now(), actor, text });
+      draft.logs = logs.slice(0, 45);
+    }
+
+    const saveState = (draft) => set(stateRef, cleanFb(draft));
+
+    function compressImg(file) {
+      return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => {
+          try {
+            let { width: w, height: h } = img, M = 1000;
+            if (w > M || h > M) { if (w >= h) { h = Math.round(h*M/w); w = M; } else { w = Math.round(w*M/h); h = M; } }
+            const c = document.createElement("canvas"); c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            let out = c.toDataURL("image/jpeg", 0.68);
+            if (out.length > 190000) out = c.toDataURL("image/jpeg", 0.5);
+            URL.revokeObjectURL(url); res(out);
+          } catch (e) { URL.revokeObjectURL(url); rej(e); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Ошибка чтения фото")); };
+        img.src = url;
+      });
+    }
+
+    const loadAuth = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch { return null; } };
+    const saveAuth = (p) => localStorage.setItem(AUTH_KEY, JSON.stringify({ id: p.id, pin: p.pin }));
+    const clearAuth = () => { localStorage.removeItem(AUTH_KEY); currentUser = null; };
+
+    function syncAuth() {
+      const st = getState(), saved = loadAuth();
+      if (!st || !st.initialized || !saved) { currentUser = null; return; }
+      const m = st.people.find(p => p.id === saved.id && String(p.pin) === String(saved.pin));
+      if (m) currentUser = m; else clearAuth();
+    }
+
+    const closeModal = () => { $("modal-root").innerHTML = ""; };
+    function openModal(title, html, onMount) {
+      $("modal-root").innerHTML = `
+        <div class="modal-backdrop" id="m-bg">
+          <div class="modal">
+            <div class="modal-header"><div class="modal-title">${esc(title)}</div><button class="btn-ghost btn-sm" id="m-x">✕</button></div>
+            <div>${html}</div>
+          </div>
+        </div>`;
+      $("m-x").onclick = closeModal;
+      $("m-bg").onclick = (e) => { if (e.target.id === "m-bg") closeModal(); };
+      if (onMount) onMount();
+    }
+
+    function openLightbox(src, cap) {
+      const lb = document.createElement("div");
+      lb.className = "lightbox";
+      lb.innerHTML = `<img src="${src}" alt="Фото"><div style="margin-top:12px;text-align:center;"><div style="font-weight:600;margin-bottom:10px;">${esc(cap)}</div><button class="btn-ghost" id="lb-x">Закрыть</button></div>`;
+      lb.onclick = (e) => { if (e.target === lb || e.target.id === "lb-x") lb.remove(); };
+      $("modal-root").appendChild(lb);
+    }
+
+    onValue(stateRef, (snap) => {
+      dbLoaded = true; dbError = null; dbState = snap.val(); syncAuth(); render();
+    }, (err) => {
+      dbLoaded = true; dbError = err; render();
+    });
+
+    function render() {
+      const el = $("app");
+      if (!dbLoaded) {
+        el.innerHTML = `<div class="center-screen"><div class="auth-box" style="text-align:center;"><div style="font-size:34px;">🧹</div><div style="font-weight:700;margin-top:8px;">Загружаем график...</div></div></div>`;
+        return;
+      }
+      if (dbError) {
+        el.innerHTML = `<div class="center-screen"><div class="auth-box"><div style="font-weight:700;margin-bottom:8px;">⚠️ Нет доступа к Firebase</div><div class="muted" style="margin-bottom:12px;"><code>${esc(dbError.message)}</code></div><div class="muted" style="margin-bottom:14px;">Проверь в Firebase → Realtime Database → Rules, чтобы там стояло <code>".read": true</code> и <code>".write": true</code> и была нажата Publish.</div><button class="btn-primary" style="width:100%;" onclick="location.reload()">Обновить</button></div></div>`;
+        return;
+      }
+      const st = getState();
+      if (!st || !st.initialized || !st.people.length) return renderSetup(el);
+      if (!currentUser) return renderLogin(el, st);
+      renderApp(el, st);
+    }
+
+    function renderSetup(el) {
+      if (!setupDraft) {
+        const cur = curWeekendSat(), nxt = addDays(cur, 7);
+        const ppl = [
+          { id: uid("p"), name: "", pin: "", isAdmin: true },
+          ...Array.from({ length: 4 }, () => ({ id: uid("p"), name: "", pin: "", isAdmin: false }))
+        ];
+        for (let i = 1; i < ppl.length; i++) ppl[i].pin = genPin(ppl);
+        setupDraft = { roomName: "Комната 1505", people: ppl, startWeek: nxt, cur, nxt, startIndex: 0 };
+      }
+
+      el.innerHTML = `
+        <div class="container" style="padding-top:20px;padding-bottom:36px;">
+          <div class="card hero-card">
+            <div style="font-size:26px;">🧹</div>
+            <div style="font-size:20px;font-weight:800;">Первый запуск графика</div>
+            <div class="muted">Придумай пароль себе (Админу), а для соседей сгенерируются простые 4-значные ПИНы.</div>
+          </div>
+          <div class="card">
+            <label>Название комнаты</label>
+            <input id="su-room" value="${esc(setupDraft.roomName)}">
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+              <div><div style="font-weight:700;">Жильцы (в порядке очереди)</div><div class="muted">1-й — Админ (пароль с буквами)</div></div>
+              <button class="btn-ghost btn-sm" id="su-add">+ Добавить</button>
+            </div>
+            <div class="col">
+              ${setupDraft.people.map((p, i) => p.isAdmin ? `
+                <div class="col" style="background:rgba(99,102,241,.1);padding:11px;border-radius:12px;border:1px solid rgba(129,140,248,.35);">
+                  <span class="badge badge-accent" style="align-self:flex-start;">1. 👑 Админ (ты)</span>
+                  <input class="su-n" data-i="${i}" value="${esc(p.name)}" placeholder="Твоё имя">
+                  <div class="row">
+                    <div class="pw-wrap" style="flex:1;"><input type="password" id="su-apw" class="su-p" data-i="${i}" value="${esc(p.pin)}" maxlength="32" placeholder="Пароль (буквы+цифры, от 4 симв.)" autocomplete="new-password"><button type="button" class="pw-eye" id="su-eye">👁</button></div>
+                    <button type="button" class="btn-ghost btn-sm" id="su-gen" title="Сгенерировать">🎲</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="row" style="background:var(--soft);padding:9px;border-radius:12px;border:1px solid var(--bd);">
+                  <span style="width:20px;text-align:center;color:var(--mut);font-weight:700;">${i+1}</span>
+                  <input style="flex:1;" class="su-n" data-i="${i}" value="${esc(p.name)}" placeholder="Имя соседа">
+                  <input style="width:82px;text-align:center;font-weight:700;" class="su-p" data-i="${i}" value="${esc(p.pin)}" maxlength="4" inputmode="numeric" placeholder="ПИН">
+                  ${setupDraft.people.length > 2 ? `<button class="btn-red btn-xs su-del" data-i="${i}">✕</button>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+          <div class="card col">
+            <div>
+              <label>С каких выходных стартуем?</label>
+              <select id="su-wk">
+                <option value="${setupDraft.cur}" ${setupDraft.startWeek===setupDraft.cur?"selected":""}>Эти: ${fmtRange(setupDraft.cur)}</option>
+                <option value="${setupDraft.nxt}" ${setupDraft.startWeek===setupDraft.nxt?"selected":""}>Следующие: ${fmtRange(setupDraft.nxt)}</option>
+              </select>
+            </div>
+            <div>
+              <label>Кто убирается первым?</label>
+              <select id="su-st">
+                ${setupDraft.people.map((p,i)=>`<option value="${i}" ${setupDraft.startIndex===i?"selected":""}>${i+1}. ${esc(p.name||(i===0?"Админ":`Жилец ${i+1}`))}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <button class="btn-primary" id="su-go" style="width:100%;padding:14px;font-size:16px;">Запустить график 🚀</button>
+        </div>`;
+
+      bindEye($("su-apw"), $("su-eye"));
+      $("su-gen").onclick = () => { const pw = genPw(); setupDraft.people[0].pin = pw; $("su-apw").value = pw; $("su-apw").type = "text"; $("su-eye").textContent = "🙈"; };
+      $("su-room").oninput = e => { setupDraft.roomName = e.target.value; };
+      el.querySelectorAll(".su-n").forEach(x => x.oninput = e => {
+        const i = +x.dataset.i; setupDraft.people[i].name = e.target.value;
+        const opt = document.querySelector(`#su-st option[value="${i}"]`);
+        if (opt) opt.textContent = `${i+1}. ${e.target.value || `Жилец ${i+1}`}`;
+      });
+      el.querySelectorAll(".su-p").forEach(x => x.oninput = e => {
+        const i = +x.dataset.i;
+        if (!setupDraft.people[i].isAdmin) e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+        setupDraft.people[i].pin = e.target.value;
+      });
+      el.querySelectorAll(".su-del").forEach(b => b.onclick = () => {
+        setupDraft.people.splice(+b.dataset.i, 1);
+        if (setupDraft.startIndex >= setupDraft.people.length) setupDraft.startIndex = 0;
+        render();
+      });
+      $("su-add").onclick = () => { setupDraft.people.push({ id: uid("p"), name: "", pin: genPin(setupDraft.people), isAdmin: false }); render(); };
+      $("su-wk").onchange = e => { setupDraft.startWeek = e.target.value; };
+      $("su-st").onchange = e => { setupDraft.startIndex = +e.target.value; };
+      $("su-go").onclick = async () => {
+        const people = setupDraft.people.map(p => ({ id: p.id, name: p.name.trim(), pin: p.pin.trim(), isAdmin: !!p.isAdmin }));
+        const err = validatePeople(people);
+        if (err) return showToast(err);
+        $("su-go").disabled = true; $("su-go").textContent = "Сохранение...";
+        try {
+          await saveState({
+            initialized: true,
+            roomName: setupDraft.roomName.trim() || "Комната 1505",
+            people,
+            anchorWeek: setupDraft.startWeek,
+            anchorPersonId: (people[setupDraft.startIndex] || people[0]).id,
+            weeks: {}, debts: [], swaps: [], photoChecklist: DEFAULT_SLOTS,
+            logs: [{ id: uid("log"), ts: Date.now(), actor: people[0].name, text: "создал график уборки" }]
+          });
+          saveAuth(people[0]); setupDraft = null; showToast("Готово! Ты вошёл как Админ.");
+        } catch (e) { $("su-go").disabled = false; $("su-go").textContent = "Запустить график 🚀"; showToast("Ошибка: " + e.message); }
+      };
+    }
+
+    function renderLogin(el, st) {
+      el.innerHTML = `
+        <div class="center-screen">
+          <div class="auth-box">
+            <div style="text-align:center;margin-bottom:18px;">
+              <div style="font-size:38px;">🧹</div>
+              <div style="font-size:20px;font-weight:800;margin-top:6px;">${esc(st.roomName)}</div>
+              <div class="muted">График уборки по выходным</div>
+            </div>
+            <label for="l-pin" style="text-align:center;">4-значный ПИН или пароль админа</label>
+            <div class="pw-wrap">
+              <input id="l-pin" class="pin-input" type="password" maxlength="32" placeholder="••••" autocomplete="current-password">
+              <button type="button" class="pw-eye" id="l-eye">👁</button>
+            </div>
+            <div id="l-err" style="color:#fca5a5;font-size:13px;text-align:center;min-height:20px;margin-top:6px;"></div>
+            <button class="btn-primary" id="l-btn" style="width:100%;margin-top:6px;padding:13px;">Войти</button>
+            <div class="muted" style="text-align:center;margin-top:12px;font-size:12px;">Телефон запомнит вход. Забыл ПИН — спроси у админа.</div>
+          </div>
+        </div>`;
+
+      const inp = $("l-pin"), err = $("l-err");
+      bindEye(inp, $("l-eye"));
+      const go = () => {
+        const v = inp.value.trim();
+        if (v.length < 4) return (err.textContent = "Минимум 4 символа");
+        const m = st.people.find(p => String(p.pin) === v);
+        if (!m) { err.textContent = "Неверный ПИН или пароль"; inp.value = ""; inp.focus(); return; }
+        saveAuth(m); currentUser = m; render();
+      };
+      inp.oninput = () => {
+        err.textContent = "";
+        const v = inp.value;
+        if (/^\d{4}$/.test(v) && !st.people.some(p => String(p.pin).length > 4 && String(p.pin).startsWith(v)) && st.people.some(p => String(p.pin) === v)) go();
+      };
+      inp.onkeydown = e => { if (e.key === "Enter") go(); };
+      $("l-btn").onclick = go;
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function renderApp(el, st) {
+      if (activeTab === "admin" && !currentUser.isAdmin) activeTab = "schedule";
+      const incCount = st.swaps.filter(s => s.toPersonId === currentUser.id).length;
+      const debtSum = st.debts.reduce((a, d) => a + (d.amount || 1), 0);
+
+      el.innerHTML = `
+        <div class="container">
+          <div class="topbar">
+            <div class="brand">
+              <div class="brand-icon">🧹</div>
+              <div style="min-width:0;">
+                <div class="brand-title">${esc(st.roomName)}</div>
+                <div class="brand-sub"><span>${esc(currentUser.name)}</span>${currentUser.isAdmin ? `<span class="badge badge-accent" style="padding:1px 6px;font-size:10.5px;">👑 Админ</span>` : ""}</div>
+              </div>
+            </div>
+            <button class="btn-ghost btn-sm" id="logout-btn">Выйти</button>
+          </div>
+          <div id="tab-content"></div>
+        </div>
+        <nav class="bottom-nav"><div class="bottom-nav-inner">
+          <button class="nav-btn ${activeTab==="schedule"?"active":""}" data-t="schedule"><span class="nav-icon">📅</span><span>График</span>${incCount?`<span class="nav-dot"></span>`:""}</button>
+          <button class="nav-btn ${activeTab==="debts"?"active":""}" data-t="debts"><span class="nav-icon">💸</span><span>Долги (${debtSum})</span></button>
+          <button class="nav-btn ${activeTab==="logs"?"active":""}" data-t="logs"><span class="nav-icon">📋</span><span>Журнал</span></button>
+          ${currentUser.isAdmin ? `<button class="nav-btn ${activeTab==="admin"?"active":""}" data-t="admin"><span class="nav-icon">⚙️</span><span>Админка</span></button>` : ""}
+        </div></nav>`;
+
+      $("logout-btn").onclick = () => { clearAuth(); render(); };
+      el.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => { activeTab = b.dataset.t; render(); window.scrollTo(0, 0); });
+
+      const c = $("tab-content");
+      if (activeTab === "schedule") renderSchedule(c, st);
+      else if (activeTab === "debts") renderDebts(c, st);
+      else if (activeTab === "logs") renderLogs(c, st);
+      else if (activeTab === "admin") renderAdmin(c, st);
+    }
+
+    function renderSchedule(c, st) {
+      const curSat = curWeekendSat(), wkNow = isWeekendNow(), curP = getWeekPerson(curSat, st);
+      const curRec = st.weeks[curSat] || {}, nxtSat = addDays(curSat, 7), nxtP = getWeekPerson(nxtSat, st);
+      const inc = st.swaps.filter(s => s.toPersonId === currentUser.id), out = st.swaps.filter(s => s.fromPersonId === currentUser.id);
+      const totPh = st.photoChecklist.length;
+      const curPh = curRec.photoSlotsDone ? Object.values(curRec.photoSlotsDone).filter(Boolean).length : 0;
+      const isCurMine = curP?.id === currentUser.id;
+      const canUndoCur = curP && (currentUser.isAdmin || isCurMine || curRec.doneByPersonId === currentUser.id);
+
+      let html = inc.map(sw => `
+        <div class="card" style="border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1);">
+          <div class="badge badge-amber" style="margin-bottom:8px;">🔄 Запрос на обмен</div>
+          <div style="font-weight:700;margin-bottom:6px;">${esc(sw.fromPersonName)} предлагает поменяться:</div>
+          <div class="muted" style="color:var(--txt);margin-bottom:10px;">Ты идёшь <b>${fmtRange(sw.fromWeekKey)}</b> ↔ ${esc(sw.fromPersonName)} идёт <b>${fmtRange(sw.toWeekKey)}</b></div>
+          <div class="row"><button class="btn-green btn-sm sw-acc" data-id="${sw.id}">✓ Принять</button><button class="btn-red btn-sm sw-rej" data-id="${sw.id}">✕ Отклонить</button></div>
+        </div>`).join("");
+
+      html += out.map(sw => `
+        <div class="card" style="border-color:rgba(129,140,248,.35);">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+            <div class="muted" style="color:var(--txt);">⏳ Ждём ответа от <b>${esc(sw.toPersonName)}</b>: ${fmtRange(sw.fromWeekKey)} ↔ ${fmtRange(sw.toWeekKey)}</div>
+            <button class="btn-ghost btn-xs sw-can" data-id="${sw.id}">Отменить</button>
+          </div>
+        </div>`).join("");
+
+      html += `
+        <div class="card hero-card ${curRec.done?"is-done":""}">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <span class="badge ${wkNow?"badge-amber":"badge-accent"}">${wkNow?"🔥 Уборка сейчас (Сб–Вс)":"📅 Ближайшая уборка (Сб–Вс)"}</span>
+            <span class="muted" style="font-weight:700;color:var(--txt);">${fmtRange(curSat)}</span>
+          </div>
+          <div style="font-size:24px;font-weight:800;margin:6px 0;">
+            ${curP ? esc(curP.name) : "Нет жильцов"} ${isCurMine ? `<span class="badge badge-accent">Это ты</span>` : ""}
+          </div>
+          ${curRec.done
+            ? `<div style="margin-bottom:12px;"><span class="badge badge-green">✓ Убрано${curRec.doneByName && curRec.doneByPersonId !== curP?.id ? ` (${esc(curRec.doneByName)}${curRec.inDebt?" в долг":""})` : ""}</span><span class="muted" style="margin-left:6px;">${fmtTime(curRec.doneAt)}</span></div>`
+            : `<div class="muted" style="margin-bottom:12px;">Статус: ещё не отмечено</div>`}
+          <div class="week-actions">
+            ${!curRec.done
+              ? (isCurMine || currentUser.isAdmin ? `<button class="btn-green act-done" data-w="${curSat}">✓ Уборка сделана</button>` : `<button class="btn-amber act-cov" data-w="${curSat}">🤝 Убрался вместо ${esc(curP?.name||"")}</button>`)
+              : (canUndoCur ? `<button class="btn-ghost btn-sm act-undo" data-w="${curSat}">↩ Отменить</button>` : "")}
+            <button class="btn-ghost btn-sm act-ph" data-w="${curSat}">📸 Фотоотчёт (${curPh}/${totPh})</button>
+          </div>
+          <div class="divider"></div>
+          <div class="muted">Следующие (${fmtRange(nxtSat)}): <b style="color:var(--txt);">${esc(nxtP?.name||"—")}</b></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin:14px 2px 8px;">
+          <div style="font-weight:700;font-size:15px;">Лента по выходным</div>
+          <button class="btn-ghost btn-xs" id="more-past">+ Прошлые</button>
+        </div>`;
+
+      for (let i = -pastShown; i <= futureShown; i++) {
+        const wk = addDays(curSat, i * 7), past = wk < curSat, cur = wk === curSat, fut = wk > curSat;
+        const p = getWeekPerson(wk, st), rec = st.weeks[wk] || {}, mine = p?.id === currentUser.id;
+        const phCnt = rec.photoSlotsDone ? Object.values(rec.photoSlotsDone).filter(Boolean).length : 0;
+        const hasSw = st.swaps.some(s => s.fromWeekKey === wk || s.toWeekKey === wk);
+        const badge = rec.done ? `<span class="badge badge-green">✓ Убрано</span>` : (past ? `<span class="badge badge-red">Не отмечено</span>` : (cur ? `<span class="badge badge-accent">${wkNow?"Сейчас":"На очереди"}</span>` : `<span class="badge">План</span>`));
+        const canUndo = rec.done && (currentUser.isAdmin || mine || rec.doneByPersonId === currentUser.id);
+        const canSwap = fut && !rec.done && p && !p.isDeleted;
+
+        html += `
+          <div class="week-row ${cur?"current":""} ${past?"past":""}">
+            <div class="week-top">
+              <div>
+                <div class="week-dates">${fmtRange(wk)} (Сб–Вс)</div>
+                <div class="week-person"><span>${esc(p?.name||"—")}</span>${mine?`<span class="badge badge-accent">Ты</span>`:""}${p?.isDeleted?`<span class="badge">уехал</span>`:""}</div>
+                ${rec.done && rec.doneByName && rec.doneByPersonId !== p?.id ? `<div class="muted">Фактически: <b>${esc(rec.doneByName)}</b>${rec.inDebt?" (в долг)":""}</div>` : ""}
+                ${hasSw ? `<div class="muted" style="color:#fcd34d;">⏳ Запрос на обмен</div>` : ""}
+              </div>
+              <div>${badge}</div>
+            </div>
+            <div class="week-actions">
+              ${!rec.done && !past ? (mine || currentUser.isAdmin ? `<button class="btn-green btn-sm act-done" data-w="${wk}">✓ Отметить</button>` : `<button class="btn-amber btn-sm act-cov" data-w="${wk}">🤝 За него</button>`) : ""}
+              ${!rec.done && past && (currentUser.isAdmin || mine) ? `<button class="btn-ghost btn-sm act-done" data-w="${wk}">✓ Доотметить</button>` : ""}
+              ${canUndo ? `<button class="btn-ghost btn-sm act-undo" data-w="${wk}">↩ Отменить</button>` : ""}
+              <button class="btn-ghost btn-sm act-ph" data-w="${wk}">📸 Фото (${phCnt}/${totPh})</button>
+              ${canSwap ? `<button class="btn-ghost btn-sm act-sw" data-w="${wk}">🔄 Обмен</button>` : ""}
+            </div>
+          </div>`;
+      }
+      html += `<button class="btn-ghost" id="more-fut" style="width:100%;">Показать ещё +12 недель</button>`;
+      c.innerHTML = html;
+
+      $("more-past").onclick = () => { pastShown += 5; render(); };
+      $("more-fut").onclick = () => { futureShown += 12; render(); };
+      c.querySelectorAll(".act-done").forEach(b => b.onclick = () => markDone(b.dataset.w));
+      c.querySelectorAll(".act-cov").forEach(b => b.onclick = () => openCover(b.dataset.w));
+      c.querySelectorAll(".act-undo").forEach(b => b.onclick = () => undoDone(b.dataset.w));
+      c.querySelectorAll(".act-ph").forEach(b => b.onclick = () => openPhotos(b.dataset.w));
+      c.querySelectorAll(".act-sw").forEach(b => b.onclick = () => openSwap(b.dataset.w));
+      c.querySelectorAll(".sw-acc").forEach(b => b.onclick = () => respondSwap(b.dataset.id, true));
+      c.querySelectorAll(".sw-rej").forEach(b => b.onclick = () => respondSwap(b.dataset.id, false));
+      c.querySelectorAll(".sw-can").forEach(b => b.onclick = () => cancelSwap(b.dataset.id));
+    }
+
+    async function markDone(wk) {
+      const st = getState(), p = getWeekPerson(wk, st);
+      if (!p) return;
+      const draft = structuredClone(st);
+      draft.weeks[wk] = { ...(draft.weeks[wk]||{}), assignedPersonId: p.id||null, assignedName: p.name, done: true, doneByPersonId: currentUser.id, doneByName: currentUser.name, doneAt: Date.now(), inDebt: false };
+      draft.swaps = draft.swaps.filter(s => s.fromWeekKey !== wk && s.toWeekKey !== wk);
+      addLog(draft, currentUser.name, `отметил уборку за ${fmtRange(wk)} (${p.name})`);
+      await saveState(draft); showToast("Уборка отмечена ✓");
+    }
+
+    function openCover(wk) {
+      const st = getState(), p = getWeekPerson(wk, st);
+      if (!p?.id) return showToast("Нельзя записать долг для удалённого жильца");
+      const myDebt = st.debts.find(d => d.debtorId === currentUser.id && d.creditorId === p.id && (d.amount||1) > 0);
+      openModal(`Уборка за ${p.name} (${fmtRange(wk)})`, `
+        <div class="col">
+          <div class="muted">Кто убрался: <b>${esc(currentUser.name)}</b></div>
+          ${myDebt ? `<button class="btn-green" id="c-rep">✓ Отработать мой долг перед ${esc(p.name)} (останется ${Math.max(0,(myDebt.amount||1)-1)})</button>` : ""}
+          <button class="btn-amber" id="c-new">📝 В долг (${esc(p.name)} будет должен +1)</button>
+          ${currentUser.isAdmin ? `<button class="btn-ghost" id="c-adm">👑 Просто отметить (Админ, без долга)</button>` : ""}
+        </div>`, () => {
+        if (myDebt) $("c-rep").onclick = async () => {
+          const cur = getState(), draft = structuredClone(cur);
+          draft.weeks[wk] = { ...(draft.weeks[wk]||{}), assignedPersonId: p.id, assignedName: p.name, done: true, doneByPersonId: currentUser.id, doneByName: currentUser.name, doneAt: Date.now(), inDebt: false, debtAction: { type:"repay", debtorId: currentUser.id, creditorId: p.id } };
+          const idx = draft.debts.findIndex(d => d.id === myDebt.id);
+          if (idx >= 0) { if ((draft.debts[idx].amount||1) <= 1) draft.debts.splice(idx,1); else draft.debts[idx].amount--; }
+          draft.swaps = draft.swaps.filter(s => s.fromWeekKey !== wk && s.toWeekKey !== wk);
+          addLog(draft, currentUser.name, `отработал долг за ${p.name} (${fmtRange(wk)})`);
+          await saveState(draft); closeModal(); showToast("Долг погашен ✓");
+        };
+        $("c-new").onclick = async () => {
+          const cur = getState(), draft = structuredClone(cur);
+          const ex = draft.debts.find(d => d.debtorId === p.id && d.creditorId === currentUser.id);
+          if (ex) ex.amount = (ex.amount||1) + 1;
+          else draft.debts.push({ id: uid("debt"), debtorId: p.id, debtorName: p.name, creditorId: currentUser.id, creditorName: currentUser.name, amount: 1, createdAt: Date.now() });
+          draft.weeks[wk] = { ...(draft.weeks[wk]||{}), assignedPersonId: p.id, assignedName: p.name, done: true, doneByPersonId: currentUser.id, doneByName: currentUser.name, doneAt: Date.now(), inDebt: true, debtAction: { type:"create", debtorId: p.id, creditorId: currentUser.id } };
+          draft.swaps = draft.swaps.filter(s => s.fromWeekKey !== wk && s.toWeekKey !== wk);
+          addLog(draft, currentUser.name, `убрался вместо ${p.name} (${fmtRange(wk)}) в долг`);
+          await saveState(draft); closeModal(); showToast(`Записан долг для ${p.name}`);
+        };
+        if (currentUser.isAdmin) $("c-adm").onclick = async () => { await markDone(wk); closeModal(); };
+      });
+    }
+
+    async function undoDone(wk) {
+      const st = getState(), w = st.weeks[wk];
+      if (!w?.done) return;
+      const draft = structuredClone(st), rec = draft.weeks[wk];
+      if (rec.debtAction) {
+        const { type, debtorId, creditorId } = rec.debtAction;
+        const idx = draft.debts.findIndex(d => d.debtorId === debtorId && d.creditorId === creditorId);
+        if (type === "create" && idx >= 0) {
+          if ((draft.debts[idx].amount||1) <= 1) draft.debts.splice(idx,1); else draft.debts[idx].amount--;
+        } else if (type === "repay") {
+          if (idx >= 0) draft.debts[idx].amount = (draft.debts[idx].amount||1) + 1;
+          else {
+            const dbtr = draft.people.find(x => x.id === debtorId), crd = draft.people.find(x => x.id === creditorId);
+            if (dbtr && crd) draft.debts.push({ id: uid("debt"), debtorId: dbtr.id, debtorName: dbtr.name, creditorId: crd.id, creditorName: crd.name, amount: 1, createdAt: Date.now() });
+          }
+        }
+      }
+      Object.assign(rec, { done:false, doneByPersonId:null, doneByName:null, doneAt:null, inDebt:false, debtAction:null });
+      addLog(draft, currentUser.name, `отменил отметку (${fmtRange(wk)})`);
+      await saveState(draft); showToast("Отметка снята");
+    }
+
+    function openSwap(wk) {
+      const st = getState(), curSat = curWeekendSat(), tp = getWeekPerson(wk, st);
+      if (!tp) return;
+      const up = [];
+      for (let i = 1; i <= 16; i++) {
+        const w = addDays(curSat, i * 7);
+        if (st.weeks[w]?.done) continue;
+        const p = getWeekPerson(w, st);
+        if (p && !p.isDeleted) up.push({ wk: w, p });
+      }
+      const isMine = tp.id === currentUser.id;
+      const list = up.filter(x => x.wk !== wk && (isMine ? x.p.id !== currentUser.id : x.p.id === currentUser.id));
+      if (!list.length) return showToast("Нет подходящих недель для обмена");
+
+      openModal("Обмен сменами", `
+        <div class="col">
+          <div class="muted">Дата: <b>${fmtRange(wk)}</b> (дежурит: <b>${esc(tp.name)}</b>)</div>
+          <div>
+            <label>${isMine ? "На чьи выходные меняемся?" : "Какую свою неделю отдаёшь?"}</label>
+            <select id="sw-sel">${list.map(x => `<option value="${x.wk}">${fmtRange(x.wk)} — ${esc(x.p.name)}</option>`).join("")}</select>
+          </div>
+          <div class="muted" style="font-size:12px;">Второй человек должен нажать «Принять».</div>
+          <button class="btn-primary" id="sw-send">Отправить запрос</button>
+          ${currentUser.isAdmin ? `<button class="btn-amber" id="sw-force">👑 Поменять сразу (Админ)</button>` : ""}
+        </div>`, () => {
+        $("sw-send").onclick = async () => {
+          const cur = getState(), owk = $("sw-sel").value, op = getWeekPerson(owk, cur);
+          if (!op) return;
+          const fromWk = isMine ? wk : owk, toWk = isMine ? owk : wk, toP = isMine ? op : tp;
+          const draft = structuredClone(cur);
+          draft.swaps.push({ id: uid("sw"), fromPersonId: currentUser.id, fromPersonName: currentUser.name, fromWeekKey: fromWk, toPersonId: toP.id, toPersonName: toP.name, toWeekKey: toWk, createdAt: Date.now() });
+          addLog(draft, currentUser.name, `предложил обмен ${toP.name}: ${fmtRange(fromWk)} ↔ ${fmtRange(toWk)}`);
+          await saveState(draft); closeModal(); showToast(`Запрос отправлен ${toP.name}`);
+        };
+        if (currentUser.isAdmin) $("sw-force").onclick = async () => {
+          const cur = getState(), owk = $("sw-sel").value, pA = getWeekPerson(wk, cur), pB = getWeekPerson(owk, cur);
+          if (!pA || !pB) return;
+          const draft = structuredClone(cur);
+          draft.weeks[wk] = { ...(draft.weeks[wk]||{}), assignedPersonId: pB.id, assignedName: pB.name };
+          draft.weeks[owk] = { ...(draft.weeks[owk]||{}), assignedPersonId: pA.id, assignedName: pA.name };
+          draft.swaps = draft.swaps.filter(s => ![wk,owk].includes(s.fromWeekKey) && ![wk,owk].includes(s.toWeekKey));
+          addLog(draft, currentUser.name, `поменял ${pA.name} (${fmtRange(wk)}) и ${pB.name} (${fmtRange(owk)})`);
+          await saveState(draft); closeModal(); showToast("Поменяны местами ✓");
+        };
+      });
+    }
+
+    async function respondSwap(id, ok) {
+      const st = getState(), sw = st.swaps.find(s => s.id === id);
+      if (!sw) return;
+      const draft = structuredClone(st);
+      draft.swaps = draft.swaps.filter(s => s.id !== id);
+      if (ok) {
+        const pF = getWeekPerson(sw.fromWeekKey, st), pT = getWeekPerson(sw.toWeekKey, st);
+        draft.weeks[sw.fromWeekKey] = { ...(draft.weeks[sw.fromWeekKey]||{}), assignedPersonId: pT.id, assignedName: pT.name };
+        draft.weeks[sw.toWeekKey] = { ...(draft.weeks[sw.toWeekKey]||{}), assignedPersonId: pF.id, assignedName: pF.name };
+        draft.swaps = draft.swaps.filter(s => ![sw.fromWeekKey,sw.toWeekKey].includes(s.fromWeekKey) && ![sw.fromWeekKey,sw.toWeekKey].includes(s.toWeekKey));
+        addLog(draft, currentUser.name, `принял обмен с ${sw.fromPersonName}: ${fmtRange(sw.fromWeekKey)} ↔ ${fmtRange(sw.toWeekKey)}`);
+        await saveState(draft); showToast("Обмен подтверждён ✓");
+      } else {
+        addLog(draft, currentUser.name, `отклонил обмен от ${sw.fromPersonName}`);
+        await saveState(draft); showToast("Отклонено");
+      }
+    }
+
+    async function cancelSwap(id) {
+      const draft = structuredClone(getState());
+      draft.swaps = draft.swaps.filter(s => s.id !== id);
+      await saveState(draft); showToast("Запрос отменён");
+    }
+
+    async function openPhotos(wk) {
+      const st0 = getState(), ap = getWeekPerson(wk, st0), rec0 = st0.weeks[wk] || {};
+      const canUp = currentUser.isAdmin || ap?.id === currentUser.id || rec0.doneByPersonId === currentUser.id || !rec0.done;
+      openModal(`Фотоотчёт: ${fmtRange(wk)}`, `
+        <div class="muted" id="ph-st">Загрузка...</div>
+        <div class="photo-grid" id="ph-gr"></div>
+        ${currentUser.isAdmin ? `<div class="divider"></div><button class="btn-red btn-sm" id="ph-clr" style="width:100%;">🗑 Удалить все фото этих выходных</button>` : ""}
+      `, async () => {
+        try {
+          const snap = await get(ref(db, `photos/${wk}`));
+          photoCache[wk] = snap.val() || {};
+          draw();
+        } catch (e) { if ($("ph-st")) $("ph-st").textContent = "Ошибка: " + e.message; }
+
+        function draw() {
+          const st = getState(), grid = $("ph-gr"), status = $("ph-st");
+          if (!grid) return;
+          const saved = photoCache[wk] || {}, map = new Map();
+          for (const sl of st.photoChecklist) map.set(sl.id, sl.label);
+          for (const [k, v] of Object.entries(saved)) if (!map.has(k) && v?.label) map.set(k, v.label);
+          const entries = Array.from(map.entries());
+          const cnt = entries.filter(([id]) => saved[id]?.dataUrl).length;
+          status.textContent = `Загружено ${cnt} из ${entries.length} • Нажми на фото, чтобы приблизить`;
+
+          grid.innerHTML = entries.map(([sid, lbl]) => {
+            const p = saved[sid];
+            return `
+              <div class="photo-slot ${p?"uploaded":""}">
+                <div class="photo-label">${esc(lbl)}</div>
+                ${p ? `<img class="photo-thumb" data-s="${sid}" src="${p.dataUrl}"><div class="muted" style="font-size:11px;">${esc(p.uploadedBy||"")} • ${fmtTime(p.uploadedAt)}</div>` : `<div style="height:80px;display:grid;place-items:center;color:var(--mut);font-size:26px;">📷</div>`}
+                ${canUp ? `<label class="btn-ghost btn-xs" style="margin:0;cursor:pointer;display:inline-flex;justify-content:center;"><span>${p?"Заменить":"Загрузить"}</span><input type="file" accept="image/*" class="ph-in hidden" data-s="${sid}" data-l="${esc(lbl)}"></label>` : ""}
+                ${p && (currentUser.isAdmin || p.uploadedBy === currentUser.name) ? `<button class="btn-red btn-xs ph-dl" data-s="${sid}">Удалить</button>` : ""}
+              </div>`;
+          }).join("");
+
+          grid.querySelectorAll(".photo-thumb").forEach(img => img.onclick = () => {
+            const p = saved[img.dataset.s];
+            if (p) openLightbox(p.dataUrl, `${map.get(img.dataset.s)} (${p.uploadedBy||""})`);
+          });
+          grid.querySelectorAll(".ph-in").forEach(inp => inp.onchange = async e => {
+            const f = e.target.files?.[0]; if (!f) return;
+            const span = inp.parentElement.querySelector("span"); span.textContent = "Сжатие...";
+            try {
+              const dataUrl = await compressImg(f); span.textContent = "Отправка...";
+              const obj = { label: inp.dataset.l, dataUrl, uploadedBy: currentUser.name, uploadedAt: Date.now() };
+              await set(ref(db, `photos/${wk}/${inp.dataset.s}`), obj);
+              photoCache[wk][inp.dataset.s] = obj;
+              const snap = await get(stateRef);
+              if (snap.val()) {
+                dbState = snap.val();
+                const draft = getState(), curR = draft.weeks[wk] || {};
+                draft.weeks[wk] = { ...curR, photoSlotsDone: { ...(curR.photoSlotsDone||{}), [inp.dataset.s]: true } };
+                addLog(draft, currentUser.name, `загрузил фото «${inp.dataset.l}» (${fmtRange(wk)})`);
+                await saveState(draft);
+              }
+              showToast("Фото загружено ✓"); draw();
+            } catch (err) { showToast("Ошибка: " + err.message); draw(); }
+          });
+          grid.querySelectorAll(".ph-dl").forEach(b => b.onclick = async () => {
+            const sid = b.dataset.s;
+            await remove(ref(db, `photos/${wk}/${sid}`));
+            delete photoCache[wk][sid];
+            const draft = structuredClone(getState());
+            if (draft.weeks[wk]?.photoSlotsDone) {
+              delete draft.weeks[wk].photoSlotsDone[sid];
+              addLog(draft, currentUser.name, `удалил фото «${map.get(sid)}» (${fmtRange(wk)})`);
+              await saveState(draft);
+            }
+            showToast("Удалено"); draw();
+          });
+        }
+
+        if (currentUser.isAdmin) $("ph-clr").onclick = async () => {
+          if (!confirm(`Удалить все фото за ${fmtRange(wk)}?`)) return;
+          await remove(ref(db, `photos/${wk}`)); photoCache[wk] = {};
+          const draft = structuredClone(getState());
+          if (draft.weeks[wk]) { delete draft.weeks[wk].photoSlotsDone; addLog(draft, currentUser.name, `очистил фото за ${fmtRange(wk)}`); await saveState(draft); }
+          showToast("Очищено"); draw();
+        };
+      });
+    }
+
+    function renderDebts(c, st) {
+      let html = `<div class="card"><div style="font-weight:700;font-size:17px;">💸 Долги по уборкам</div><div class="muted">Появляются при уборке кнопкой «За него». Закрываются отработкой или вручную.</div></div>`;
+      if (!st.debts.length) {
+        html += `<div class="card" style="text-align:center;padding:26px;"><div style="font-size:30px;">✨</div><div style="font-weight:700;">Долгов нет</div></div>`;
+      } else {
+        html += st.debts.map(d => {
+          const can = currentUser.isAdmin || d.creditorId === currentUser.id;
+          return `
+            <div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+              <div><div style="font-weight:700;">${esc(d.debtorName)} → должен ${esc(d.creditorName)}</div><div class="muted">Уборок: <b style="color:#fbbf24;">${d.amount||1}</b></div></div>
+              ${can ? `<div class="row">${currentUser.isAdmin?`<button class="btn-ghost btn-xs d-plus" data-id="${d.id}">+1</button>`:""}<button class="btn-green btn-sm d-min" data-id="${d.id}">✓ Погасить (−1)</button></div>` : `<span class="badge">Закрывает ${esc(d.creditorName)}</span>`}
+            </div></div>`;
+        }).join("");
+      }
+      if (currentUser.isAdmin && st.people.length >= 2) {
+        html += `
+          <div class="card">
+            <div style="font-weight:700;margin-bottom:8px;">👑 Добавить долг (Админ)</div>
+            <div class="row" style="flex-wrap:wrap;">
+              <div style="flex:1;min-width:120px;"><label>Кто должен</label><select id="d-f">${st.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div>
+              <div style="flex:1;min-width:120px;"><label>Кому</label><select id="d-t">${st.people.map((p,i)=>`<option value="${p.id}" ${i===1?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+            </div>
+            <button class="btn-amber btn-sm" id="d-add" style="width:100%;margin-top:10px;">+ Записать 1 долг</button>
+          </div>`;
+      }
+      c.innerHTML = html;
+
+      c.querySelectorAll(".d-min").forEach(b => b.onclick = async () => {
+        const draft = structuredClone(getState()), idx = draft.debts.findIndex(x => x.id === b.dataset.id);
+        if (idx < 0) return;
+        const d = draft.debts[idx];
+        if ((d.amount||1) <= 1) draft.debts.splice(idx,1); else d.amount--;
+        addLog(draft, currentUser.name, `закрыл 1 долг (${d.debtorName} → ${d.creditorName})`);
+        await saveState(draft); showToast("Погашено ✓");
+      });
+      c.querySelectorAll(".d-plus").forEach(b => b.onclick = async () => {
+        const draft = structuredClone(getState()), d = draft.debts.find(x => x.id === b.dataset.id);
+        if (!d) return;
+        d.amount = (d.amount||1) + 1;
+        addLog(draft, currentUser.name, `+1 к долгу (${d.debtorName} → ${d.creditorName})`);
+        await saveState(draft);
+      });
+      if ($("d-add")) $("d-add").onclick = async () => {
+        const fid = $("d-f").value, tid = $("d-t").value;
+        if (fid === tid) return showToast("Нельзя быть должным себе");
+        const st2 = getState(), p1 = st2.people.find(x=>x.id===fid), p2 = st2.people.find(x=>x.id===tid), draft = structuredClone(st2);
+        const ex = draft.debts.find(d => d.debtorId === fid && d.creditorId === tid);
+        if (ex) ex.amount = (ex.amount||1) + 1;
+        else draft.debts.push({ id: uid("debt"), debtorId: fid, debtorName: p1.name, creditorId: tid, creditorName: p2.name, amount: 1, createdAt: Date.now() });
+        addLog(draft, currentUser.name, `записал долг: ${p1.name} → ${p2.name}`);
+        await saveState(draft); showToast("Записано");
+      };
+    }
+
+    function renderLogs(c, st) {
+      c.innerHTML = `<div class="card"><div style="font-weight:700;font-size:17px;">📋 Журнал</div><div class="muted">Последние ${st.logs.length} событий.</div></div>` +
+        (!st.logs.length ? `<div class="card muted" style="text-align:center;">Пока пусто</div>` :
+          `<div class="card" style="padding:6px 14px;">${st.logs.map(l => `<div style="padding:9px 0;border-bottom:1px solid var(--bd);font-size:13.5px;"><span class="muted" style="font-size:12px;margin-right:6px;">${fmtTime(l.ts)}</span><b>${esc(l.actor)}</b> ${esc(l.text)}</div>`).join("")}</div>`);
+    }
+
+    function renderAdmin(c, st) {
+      const curSat = curWeekendSat(), nxtSat = addDays(curSat, 7), curP = getWeekPerson(curSat, st);
+      const phWks = Object.values(st.weeks).filter(w => w.photoSlotsDone && Object.keys(w.photoSlotsDone).length > 0).length;
+
+      c.innerHTML = `
+        <div class="card">
+          <div style="font-weight:700;font-size:17px;margin-bottom:8px;">⚙️ Жильцы и доступы</div>
+          <div class="col">
+            ${st.people.map((p, i) => `
+              <div style="background:var(--soft);border:1px solid var(--bd);border-radius:12px;padding:10px;">
+                <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;">
+                  <div class="row"><span class="badge">${i+1}</span><b>${esc(p.name)}</b>${p.isAdmin?`<span class="badge badge-accent">👑 Админ</span>`:""}${p.id===currentUser.id?`<span class="badge badge-green">Ты</span>`:""}</div>
+                  <div class="row">
+                    <span class="badge" style="font-family:monospace;color:#fff;">${p.isAdmin?"Пароль: ••••••":`ПИН: ${esc(p.pin)}`}</span>
+                    <button class="btn-ghost btn-xs a-up" data-i="${i}" ${i===0?"disabled":""}>↑</button>
+                    <button class="btn-ghost btn-xs a-dn" data-i="${i}" ${i===st.people.length-1?"disabled":""}>↓</button>
+                  </div>
+                </div>
+                <div class="row" style="flex-wrap:wrap;">
+                  <button class="btn-ghost btn-xs a-ed" data-id="${p.id}">✏️ Имя / ${p.isAdmin?"Пароль":"ПИН"}</button>
+                  <button class="btn-ghost btn-xs a-adm" data-id="${p.id}">${p.isAdmin?"Убрать админку":"👑 Сделать админом"}</button>
+                  ${st.people.length > 1 ? `<button class="btn-red btn-xs a-del" data-id="${p.id}">🗑 Удалить</button>` : ""}
+                </div>
+              </div>`).join("")}
+          </div>
+          <button class="btn-primary" id="a-add" style="width:100%;margin-top:12px;">+ Добавить жильца</button>
+        </div>
+
+        <div class="card col">
+          <div style="font-weight:700;font-size:16px;">🔄 Синхронизировать очередь</div>
+          <div><label>Точка отсчёта</label><select id="sy-w"><option value="${curSat}">${fmtRange(curSat)} (ближайшие)</option><option value="${nxtSat}">${fmtRange(nxtSat)} (следующие)</option></select></div>
+          <div><label>Кто дежурит?</label><select id="sy-p">${st.people.map(p=>`<option value="${p.id}" ${curP?.id===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+          <button class="btn-green btn-sm" id="sy-go">Применить отсчёт</button>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">📸 Слоты фотоотчёта</div>
+          <div class="col" style="margin-bottom:10px;">
+            ${st.photoChecklist.map((sl,i)=>`
+              <div class="row" style="justify-content:space-between;background:var(--soft);padding:8px 10px;border-radius:10px;">
+                <span style="font-size:14px;">${i+1}. ${esc(sl.label)}</span>
+                <div class="row"><button class="btn-ghost btn-xs s-ren" data-id="${sl.id}">✏️</button><button class="btn-red btn-xs s-del" data-id="${sl.id}">✕</button></div>
+              </div>`).join("")}
+          </div>
+          <div class="row"><input id="s-new" placeholder="Новая зона (напр. Зеркало)"><button class="btn-primary btn-sm" id="s-add">Добавить</button></div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:700;font-size:16px;margin-bottom:8px;">🏠 Название комнаты</div>
+          <div class="row"><input id="r-name" value="${esc(st.roomName)}"><button class="btn-ghost btn-sm" id="r-save">Сохранить</button></div>
+        </div>
+
+        <div class="card col" style="border-color:rgba(239,68,68,.3);">
+          <div style="font-weight:700;font-size:16px;">🧹 Память и передача комнаты</div>
+          <div class="muted">Фото загружены в <b>${phWks}</b> нед.</div>
+          <button class="btn-amber btn-sm" id="c-old">🗑 Удалить фото старше 6 недель</button>
+          <button class="btn-red btn-sm" id="c-all">🗑 Удалить все фото</button>
+          <button class="btn-red btn-sm" id="c-rst">⚠️ Полный сброс для нового заезда</button>
+        </div>`;
+
+      c.querySelectorAll(".a-up,.a-dn").forEach(b => b.onclick = async () => {
+        const cur = getState(), i = +b.dataset.i, j = i + (b.classList.contains("a-up") ? -1 : 1), draft = structuredClone(cur);
+        freezePast(draft, cur);
+        [draft.people[i], draft.people[j]] = [draft.people[j], draft.people[i]];
+        if (!draft.weeks[curSat]?.done && curP?.id) { draft.anchorWeek = curSat; draft.anchorPersonId = curP.id; }
+        addLog(draft, currentUser.name, "изменил порядок очереди");
+        await saveState(draft); showToast("Порядок обновлён");
+      });
+
+      c.querySelectorAll(".a-ed").forEach(b => b.onclick = () => {
+        const p = getState().people.find(x => x.id === b.dataset.id); if (!p) return;
+        openModal(`Редактировать: ${p.name}`, `
+          <div class="col">
+            <div><label>Имя</label><input id="ed-n" value="${esc(p.name)}"></div>
+            <div><label>${p.isAdmin ? "Пароль админа (4–32 симв., буквы+цифры)" : "ПИН-код (4 цифры)"}</label>
+              <div class="row">
+                ${p.isAdmin ? `<div class="pw-wrap" style="flex:1;"><input type="password" id="ed-p" value="${esc(p.pin)}" maxlength="32"><button type="button" class="pw-eye" id="ed-eye">👁</button></div>`
+                            : `<input id="ed-p" value="${esc(p.pin)}" maxlength="4" inputmode="numeric">`}
+                <button class="btn-ghost btn-sm" id="ed-g">🎲</button>
+              </div>
+            </div>
+            <button class="btn-primary" id="ed-s">Сохранить</button>
+          </div>`, () => {
+          const pi = $("ed-p");
+          if (p.isAdmin) bindEye(pi, $("ed-eye"));
+          else pi.oninput = e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); };
+          $("ed-g").onclick = () => {
+            if (p.isAdmin) { pi.value = genPw(); pi.type = "text"; $("ed-eye").textContent = "🙈"; }
+            else pi.value = genPin(getState().people);
+          };
+          $("ed-s").onclick = async () => {
+            const cur = getState(), draft = structuredClone(cur), t = draft.people.find(x => x.id === p.id);
+            const oldN = t.name; t.name = $("ed-n").value.trim(); t.pin = pi.value.trim();
+            const err = validatePeople(draft.people); if (err) return showToast(err);
+            for (const d of draft.debts) { if (d.debtorId === p.id) d.debtorName = t.name; if (d.creditorId === p.id) d.creditorName = t.name; }
+            for (const sw of draft.swaps) { if (sw.fromPersonId === p.id) sw.fromPersonName = t.name; if (sw.toPersonId === p.id) sw.toPersonName = t.name; }
+            addLog(draft, currentUser.name, `обновил профиль ${oldN}${oldN!==t.name?` → ${t.name}`:""}`);
+            await saveState(draft); if (p.id === currentUser.id) saveAuth(t); closeModal(); showToast("Сохранено ✓");
+          };
+        });
+      });
+
+      c.querySelectorAll(".a-adm").forEach(b => b.onclick = async () => {
+        const cur = getState(), p = cur.people.find(x => x.id === b.dataset.id); if (!p) return;
+        if (p.isAdmin && cur.people.filter(x => x.isAdmin).length <= 1) return showToast("Должен остаться хотя бы 1 Админ!");
+        const draft = structuredClone(cur), t = draft.people.find(x => x.id === p.id);
+        t.isAdmin = !t.isAdmin;
+        if (!t.isAdmin && !/^\d{4}$/.test(String(t.pin))) t.pin = genPin(draft.people);
+        addLog(draft, currentUser.name, t.isAdmin ? `выдал админку ${t.name}` : `снял админку с ${t.name}`);
+        await saveState(draft); showToast(t.isAdmin ? "Админка выдана (смени пароль через ✏️)" : "Админка снята");
+      });
+
+      c.querySelectorAll(".a-del").forEach(b => b.onclick = () => {
+        const stNow = getState(), p = stNow.people.find(x => x.id === b.dataset.id); if (!p) return;
+        if (p.isAdmin && stNow.people.filter(x => x.isAdmin).length <= 1) return showToast("Сначала передай админку другому!");
+        openModal(`Удалить ${p.name}?`, `
+          <div class="col">
+            <div class="muted">Аккаунт и пароль/ПИН удалятся, будущие смены пересчитаются, а прошлые останутся в истории.</div>
+            <label class="row" style="cursor:pointer;color:var(--txt);"><input type="checkbox" id="dl-d" checked style="width:auto;"><span>Удалить его активные долги</span></label>
+            <button class="btn-red" id="dl-ok">🗑 Удалить аккаунт</button>
+          </div>`, () => {
+          $("dl-ok").onclick = async () => {
+            const cur = getState(), draft = structuredClone(cur);
+            freezePast(draft, cur);
+            draft.people = draft.people.filter(x => x.id !== p.id);
+            draft.swaps = draft.swaps.filter(s => s.fromPersonId !== p.id && s.toPersonId !== p.id);
+            if ($("dl-d").checked) draft.debts = draft.debts.filter(d => d.debtorId !== p.id && d.creditorId !== p.id);
+            for (const [wk, rec] of Object.entries(draft.weeks)) {
+              const hasPh = rec.photoSlotsDone && Object.keys(rec.photoSlotsDone).length > 0;
+              if (wk >= curSat && !rec.done && !hasPh && rec.assignedPersonId === p.id) delete draft.weeks[wk];
+            }
+            if (!draft.people.some(x => x.id === draft.anchorPersonId)) { draft.anchorWeek = curSat; draft.anchorPersonId = draft.people[0]?.id || ""; }
+            addLog(draft, currentUser.name, `удалил аккаунт ${p.name}`);
+            await saveState(draft); if (p.id === currentUser.id) clearAuth(); closeModal(); showToast("Удалено");
+          };
+        });
+      });
+
+      $("a-add").onclick = () => {
+        const ap = genPin(getState().people);
+        openModal("Добавить жильца", `
+          <div class="col">
+            <div><label>Имя</label><input id="ad-n" placeholder="Максим"></div>
+            <div><label>ПИН (4 цифры)</label><div class="row"><input id="ad-p" value="${ap}" maxlength="4" inputmode="numeric"><button class="btn-ghost btn-sm" id="ad-g">🎲</button></div></div>
+            <button class="btn-primary" id="ad-s">Добавить</button>
+          </div>`, () => {
+          $("ad-p").oninput = e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); };
+          $("ad-g").onclick = () => { $("ad-p").value = genPin(getState().people); };
+          $("ad-s").onclick = async () => {
+            const cur = getState(), draft = structuredClone(cur);
+            freezePast(draft, cur);
+            const nm = $("ad-n").value.trim(), pn = $("ad-p").value.trim();
+            draft.people.push({ id: uid("p"), name: nm, pin: pn, isAdmin: false });
+            const err = validatePeople(draft.people); if (err) return showToast(err);
+            const cp = getWeekPerson(curSat, cur);
+            if (cp?.id && draft.people.some(x => x.id === cp.id)) { draft.anchorWeek = curSat; draft.anchorPersonId = cp.id; }
+            addLog(draft, currentUser.name, `добавил жильца ${nm}`);
+            await saveState(draft); closeModal(); showToast(`${nm} добавлен (ПИН: ${pn})`);
+          };
+        });
+      };
+
+      $("sy-go").onclick = async () => {
+        const cur = getState(), wk = $("sy-w").value, p = cur.people.find(x => x.id === $("sy-p").value);
+        if (!p) return;
+        const draft = structuredClone(cur); freezePast(draft, cur);
+        if (draft.weeks[wk] && !draft.weeks[wk].done) { delete draft.weeks[wk].assignedPersonId; delete draft.weeks[wk].assignedName; }
+        draft.anchorWeek = wk; draft.anchorPersonId = p.id;
+        addLog(draft, currentUser.name, `синхронизировал: ${fmtRange(wk)} → ${p.name}`);
+        await saveState(draft); showToast("Очередь обновлена ✓");
+      };
+
+      $("s-add").onclick = async () => {
+        const lbl = $("s-new").value.trim(); if (!lbl) return;
+        const draft = structuredClone(getState()); draft.photoChecklist.push({ id: uid("slot"), label: lbl });
+        addLog(draft, currentUser.name, `добавил фото-слот «${lbl}»`); await saveState(draft); showToast("Добавлено");
+      };
+      c.querySelectorAll(".s-ren").forEach(b => b.onclick = async () => {
+        const draft = structuredClone(getState()), sl = draft.photoChecklist.find(x => x.id === b.dataset.id);
+        const nxt = prompt("Новое название:", sl?.label); if (!nxt?.trim()) return;
+        sl.label = nxt.trim(); await saveState(draft); showToast("Переименовано");
+      });
+      c.querySelectorAll(".s-del").forEach(b => b.onclick = async () => {
+        const cur = getState(); if (cur.photoChecklist.length <= 1) return showToast("Нужен хотя бы 1 слот");
+        const draft = structuredClone(cur), rem = draft.photoChecklist.find(x => x.id === b.dataset.id);
+        draft.photoChecklist = draft.photoChecklist.filter(x => x.id !== b.dataset.id);
+        addLog(draft, currentUser.name, `удалил слот «${rem?.label||""}»`); await saveState(draft); showToast("Удалено");
+      });
+
+      $("r-save").onclick = async () => {
+        const n = $("r-name").value.trim(); if (!n) return;
+        const draft = structuredClone(getState()); draft.roomName = n; await saveState(draft); showToast("Сохранено");
+      };
+      $("c-old").onclick = async () => {
+        const cut = addDays(curSat, -42); if (!confirm(`Удалить фото старше ${fmtRange(cut)}?`)) return;
+        const draft = structuredClone(getState()); let cnt = 0;
+        for (const [wk, rec] of Object.entries(draft.weeks)) {
+          if (wk < cut && rec.photoSlotsDone) { await remove(ref(db, `photos/${wk}`)); delete photoCache[wk]; delete rec.photoSlotsDone; cnt++; }
+        }
+        addLog(draft, currentUser.name, `удалил старые фото (${cnt} нед.)`); await saveState(draft); showToast(`Удалено недель: ${cnt}`);
+      };
+      $("c-all").onclick = async () => {
+        if (!confirm("Удалить ВСЕ фото?")) return;
+        await remove(ref(db, "photos")); photoCache = {};
+        const draft = structuredClone(getState()); for (const r of Object.values(draft.weeks)) delete r.photoSlotsDone;
+        addLog(draft, currentUser.name, "удалил все фото"); await saveState(draft); showToast("Все фото удалены");
+      };
+      $("c-rst").onclick = async () => {
+        if (!confirm("Полный сброс всех недель, долгов, журнала и фото?") || !confirm("Точно сбрасываем?")) return;
+        await remove(ref(db, "photos")); await remove(stateRef);
+        photoCache = {}; clearAuth(); setupDraft = null; showToast("База сброшена");
+      };
+    }
+  </script>
+</body>
+</html>
